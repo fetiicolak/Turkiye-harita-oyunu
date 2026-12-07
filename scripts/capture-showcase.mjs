@@ -38,27 +38,43 @@ async function waitForServer() {
   throw new Error('Test sunucusu başlatılamadı.');
 }
 
-async function showPromoCard(page, { kicker, title, subtitle }, duration = 850, keepVisible = false) {
-  await page.evaluate(({ kicker, title, subtitle }) => {
+async function showPromoCard(page, { kicker, title, subtitle, variant = 'default' }, duration = 850, keepVisible = false) {
+  await page.evaluate(({ kicker, title, subtitle, variant }) => {
     const card = document.createElement('div');
     card.id = 'showcase-promo-card';
     card.innerHTML = `
-      <div class="showcase-promo-kicker">${kicker}</div>
-      <strong>${title}</strong>
-      <span>${subtitle}</span>
+      <div class="showcase-promo-panel">
+        <div class="showcase-promo-kicker">${kicker}</div>
+        <strong>${title}</strong>
+        <span>${subtitle}</span>
+      </div>
     `;
+    const isIntro = variant === 'intro';
     Object.assign(card.style, {
-      position: 'fixed', inset: '0', zIndex: '99999', display: 'grid', placeContent: 'center',
-      gap: '16px', padding: '64px', textAlign: 'center', color: '#f8f3e5',
-      background: 'radial-gradient(circle at 50% 35%, #1e6b55 0%, #0d322a 48%, #071c18 100%)',
+      position: 'fixed', inset: '0', zIndex: '99999', display: 'grid',
+      placeContent: isIntro ? 'center start' : 'center', padding: isIntro ? '76px 92px' : '64px',
+      textAlign: isIntro ? 'left' : 'center', color: '#f8f3e5',
+      background: isIntro
+        ? "linear-gradient(90deg, rgba(5, 29, 24, .96) 0%, rgba(8, 50, 40, .86) 48%, rgba(8, 42, 35, .40) 100%), url('assets/kapak-turkiye-kure.webp') center/cover"
+        : 'radial-gradient(circle at 50% 35%, #1e6b55 0%, #0d322a 48%, #071c18 100%)',
       fontFamily: 'Arial, sans-serif', opacity: '0', transition: 'opacity 180ms ease'
     });
+    const panel = card.querySelector('.showcase-promo-panel');
+    Object.assign(panel.style, {
+      display: 'grid', gap: '16px', maxWidth: isIntro ? '780px' : '900px',
+      padding: isIntro ? '28px 0 30px 34px' : '0',
+      borderLeft: isIntro ? '5px solid #e4b552' : '0'
+    });
     const titleNode = card.querySelector('strong');
-    Object.assign(titleNode.style, { fontSize: '72px', lineHeight: '0.95', letterSpacing: '-3px' });
+    Object.assign(titleNode.style, {
+      fontFamily: isIntro ? 'Georgia, serif' : 'Arial, sans-serif',
+      fontSize: isIntro ? '78px' : '72px', lineHeight: '0.95', letterSpacing: '-3px',
+      textShadow: '0 8px 28px rgba(0, 0, 0, .32)'
+    });
     const kickerNode = card.querySelector('.showcase-promo-kicker');
     Object.assign(kickerNode.style, { color: '#f1c76b', fontSize: '20px', fontWeight: '800', letterSpacing: '6px' });
     const subtitleNode = card.querySelector('span');
-    Object.assign(subtitleNode.style, { fontSize: '25px', color: '#dbe9df' });
+    Object.assign(subtitleNode.style, { fontSize: '25px', color: '#dbe9df', fontWeight: '600' });
     document.body.append(card);
     requestAnimationFrame(() => { card.style.opacity = '1'; });
   }, { kicker, title, subtitle });
@@ -86,9 +102,14 @@ try {
   await showPromoCard(page, {
     kicker: '81 İL · 4 OYUN',
     title: 'Türkiye’yi ne kadar tanıyorsun?',
-    subtitle: 'Bilgini ölç, haritayı tamamla.'
-  }, 900);
-  await page.waitForTimeout(350);
+    subtitle: 'Bilgini ölç, haritayı tamamla.',
+    variant: 'intro'
+  }, 1300);
+  await page.locator('#welcome-title').evaluate((title) => {
+    title.innerHTML = 'Türklerin ülkesi<br>Türkiye şehirler<br>oyununa<br>hoşgeldiniz.';
+    Object.assign(title.style, { maxWidth: '720px', fontSize: '70px' });
+  });
+  await page.waitForTimeout(750);
   await page.locator('.press-key').click();
   await page.waitForTimeout(600);
   await page.getByRole('button', { name: 'Oyunları keşfet' }).click();
@@ -102,7 +123,7 @@ try {
   await page.locator('#start-game-button').waitFor({ state: 'visible' });
   await page.waitForTimeout(350);
   await page.locator('#start-game-button').click();
-  for (const city of ['Ankara', 'İstanbul', 'İzmir', 'Bursa', 'Antalya']) {
+  for (const city of ['Burdur', 'İstanbul', 'Antalya']) {
     await page.locator('#answer-input').fill(city);
     await page.locator('#answer-form').evaluate((form) => form.requestSubmit());
     await page.waitForTimeout(260);
@@ -119,7 +140,7 @@ try {
   const rawVideo = await video.path();
   const linkedInVideo = join(demoDir, 'turkiye-harita-oyunu-linkedin.mp4');
   await rm(linkedInVideo, { force: true });
-  await run(ffmpegPath, ['-y', '-i', rawVideo, '-c:v', 'libx264', '-preset', 'medium', '-crf', '24', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-an', linkedInVideo]);
+  await run(ffmpegPath, ['-y', '-i', rawVideo, '-ss', '0.20', '-c:v', 'libx264', '-preset', 'medium', '-crf', '24', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-an', linkedInVideo]);
   await rm(rawVideo, { force: true });
 
   if (!videoOnly) {
