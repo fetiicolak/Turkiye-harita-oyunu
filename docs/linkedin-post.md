@@ -1,30 +1,41 @@
-# LinkedIn paylaşım metni
+# LinkedIn paylaşım paketi
 
-Türkiye'nin 81 ilini öğrenmeyi daha etkileşimli hâle getirmek için geliştirdiğim **Türkiye Harita Oyunu** yayında! 🇹🇷
+## Yayına hazır paylaşım metni
 
-Projede dört farklı oyun modu bulunuyor:
+Türkiye'nin 81 ilini öğrenmeyi daha eğlenceli ve etkileşimli hâle getirmek için geliştirdiğim **Türkiye Harita Oyunu** yayında! 🇹🇷
 
-- Haritadan ili seçip adını tahmin etme
-- İl isimlerini yazarak Türkiye haritasını doldurma
-- Sesli söylenen ili haritada bulma
-- Plaka kodlarını şehirlerle eşleştirme
+Projeyi geliştirirken yalnızca çalışan bir harita hazırlamak değil; telefon, tablet ve bilgisayarda rahatça oynanabilen bir öğrenme deneyimi oluşturmak istedim.
 
-Uygulama telefon, tablet ve bilgisayarda çalışıyor. PWA desteği sayesinde cihaza kurulabiliyor ve daha önce yüklenen dosyalarla çevrimdışı da kullanılabiliyor.
+Uygulamada dört farklı oyun modu bulunuyor:
 
-Teknik tarafta Vanilla JavaScript, SVG, GeoJSON, Service Worker, Web Speech API, Web Share API ve Local Storage kullandım. Masaüstü, mobil ve tablet akışlarını Playwright testleriyle kontrol ediyorum; GitHub Pages yayını testler geçmeden yapılmıyor.
+- 🔸 Haritada seçtiğiniz ilin adını tahmin etme
+- 🔸 İl isimlerini yazarak Türkiye haritasını doldurma
+- 🔸 Sesli söylenen ili haritada bulma
+- 🔸 Plaka kodlarını doğru şehirlerle eşleştirme
 
-🎮 Oyunu deneyin: https://fetiicolak.github.io/Turkiye-harita-oyunu/
+Ayrıca 81 ilin adını ve plaka kodunu birlikte gösteren bir **Örnek Harita**, kişisel süre kayıtları ve sonuç paylaşma özelliği de bulunuyor.
+
+Uygulama PWA olarak cihaza kurulabiliyor ve çevrimdışı çalışabiliyor. Teknik tarafta Vanilla JavaScript, SVG, GeoJSON, Service Worker, Web Speech API ve Local Storage kullandım. Masaüstü, mobil ve tablet akışlarını Playwright ile test ettim; başarılı testlerin ardından GitHub Pages üzerinden otomatik olarak yayımlanıyor.
+
+🎮 Canlı uygulama: https://fetiicolak.github.io/Turkiye-harita-oyunu/
 
 💻 Kaynak kod: https://github.com/fetiicolak/Turkiye-harita-oyunu
 
-Görüşlerinizi ve geliştirme önerilerinizi duymak isterim. Özellikle en çok hangi oyun modunu beğendiğinizi yorumlarda paylaşabilirsiniz.
+Deneyip görüşlerinizi paylaşırsanız çok sevinirim. En çok hangi oyun modunu beğendiniz?
 
-#javascript #webdevelopment #pwa #opensource #education #geography #frontend #githubpages
+#JavaScript #WebDevelopment #PWA #OpenSource #EğitimTeknolojileri
 
-## Paylaşım paketi
+## Paylaşım önerisi
 
-- Video: `docs/demo/turkiye-harita-oyunu-linkedin.mp4`
-- Bağlantı önizlemesi: `dist/assets/linkedin-preview.png`
+1. Gönderiye `docs/demo/turkiye-harita-oyunu-linkedin.mp4` videosunu doğrudan yükleyin.
+2. Yukarıdaki metni gönderi açıklaması olarak kullanın.
+3. Video yerine görsel paylaşmak isterseniz `dist/assets/linkedin-preview.png` kapağını kullanın.
+4. İlk yorumlarda gelecek hata ve geliştirme önerilerini GitHub Issues bölümüne aktarabilirsiniz.
+
+## Hazır medya dosyaları
+
+- Kısa tanıtım videosu: `docs/demo/turkiye-harita-oyunu-linkedin.mp4`
+- Paylaşım kapağı: `dist/assets/linkedin-preview.png`
 - Masaüstü ana sayfa: `docs/screenshots/ana-sayfa.png`
 - Oyun seçimi: `docs/screenshots/oyun-secimi.png`
 - Oyun ekranı: `docs/screenshots/oyun-ekrani.png`
