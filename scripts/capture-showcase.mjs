@@ -8,6 +8,7 @@ const port = 4180;
 const baseURL = `http://127.0.0.1:${port}`;
 const screenshots = join(process.cwd(), 'docs', 'screenshots');
 const demoDir = join(process.cwd(), 'docs', 'demo');
+const videoOnly = process.argv.includes('--video-only');
 await mkdir(screenshots, { recursive: true });
 await mkdir(demoDir, { recursive: true });
 
@@ -37,6 +38,40 @@ async function waitForServer() {
   throw new Error('Test sunucusu başlatılamadı.');
 }
 
+async function showPromoCard(page, { kicker, title, subtitle }, duration = 850, keepVisible = false) {
+  await page.evaluate(({ kicker, title, subtitle }) => {
+    const card = document.createElement('div');
+    card.id = 'showcase-promo-card';
+    card.innerHTML = `
+      <div class="showcase-promo-kicker">${kicker}</div>
+      <strong>${title}</strong>
+      <span>${subtitle}</span>
+    `;
+    Object.assign(card.style, {
+      position: 'fixed', inset: '0', zIndex: '99999', display: 'grid', placeContent: 'center',
+      gap: '16px', padding: '64px', textAlign: 'center', color: '#f8f3e5',
+      background: 'radial-gradient(circle at 50% 35%, #1e6b55 0%, #0d322a 48%, #071c18 100%)',
+      fontFamily: 'Arial, sans-serif', opacity: '0', transition: 'opacity 180ms ease'
+    });
+    const titleNode = card.querySelector('strong');
+    Object.assign(titleNode.style, { fontSize: '72px', lineHeight: '0.95', letterSpacing: '-3px' });
+    const kickerNode = card.querySelector('.showcase-promo-kicker');
+    Object.assign(kickerNode.style, { color: '#f1c76b', fontSize: '20px', fontWeight: '800', letterSpacing: '6px' });
+    const subtitleNode = card.querySelector('span');
+    Object.assign(subtitleNode.style, { fontSize: '25px', color: '#dbe9df' });
+    document.body.append(card);
+    requestAnimationFrame(() => { card.style.opacity = '1'; });
+  }, { kicker, title, subtitle });
+  await page.waitForTimeout(duration);
+  if (keepVisible) return;
+  await page.evaluate(() => {
+    const card = document.querySelector('#showcase-promo-card');
+    if (card) card.style.opacity = '0';
+  });
+  await page.waitForTimeout(190);
+  await page.locator('#showcase-promo-card').evaluate((card) => card.remove());
+}
+
 try {
   await waitForServer();
   const browser = await chromium.launch();
@@ -47,28 +82,38 @@ try {
   });
   const page = await context.newPage();
   await page.goto(baseURL);
-  await page.screenshot({ path: join(screenshots, 'ana-sayfa.png') });
-  await page.waitForTimeout(1800);
+  if (!videoOnly) await page.screenshot({ path: join(screenshots, 'ana-sayfa.png') });
+  await showPromoCard(page, {
+    kicker: '81 İL · 4 OYUN',
+    title: 'Türkiye’yi ne kadar tanıyorsun?',
+    subtitle: 'Bilgini ölç, haritayı tamamla.'
+  }, 900);
+  await page.waitForTimeout(350);
   await page.locator('.press-key').click();
-  await page.waitForTimeout(1600);
+  await page.waitForTimeout(600);
   await page.getByRole('button', { name: 'Oyunları keşfet' }).click();
-  await page.waitForTimeout(1800);
-  await page.screenshot({ path: join(screenshots, 'oyun-secimi.png') });
+  await page.waitForTimeout(700);
+  if (!videoOnly) await page.screenshot({ path: join(screenshots, 'oyun-secimi.png') });
+  await page.locator('#reference-map-button').click();
+  await page.waitForTimeout(900);
+  await page.locator('#reference-map-close').click();
+  await page.waitForTimeout(250);
   await page.locator('[data-mode="fill"]').click();
   await page.locator('#start-game-button').waitFor({ state: 'visible' });
-  await page.waitForTimeout(1400);
+  await page.waitForTimeout(350);
   await page.locator('#start-game-button').click();
   for (const city of ['Ankara', 'İstanbul', 'İzmir', 'Bursa', 'Antalya']) {
     await page.locator('#answer-input').fill(city);
     await page.locator('#answer-form').evaluate((form) => form.requestSubmit());
-    await page.waitForTimeout(850);
+    await page.waitForTimeout(260);
   }
-  await page.screenshot({ path: join(screenshots, 'oyun-ekrani.png') });
-  await page.waitForTimeout(1800);
-  await page.locator('#exit-button').click();
-  await page.waitForTimeout(900);
-  await page.locator('#exit-finish').click();
-  await page.waitForTimeout(1700);
+  if (!videoOnly) await page.screenshot({ path: join(screenshots, 'oyun-ekrani.png') });
+  await page.waitForTimeout(450);
+  await showPromoCard(page, {
+    kicker: 'HEMEN DENE',
+    title: 'Türkiye Harita Oyunu',
+    subtitle: 'fetiicolak.github.io/Turkiye-harita-oyunu'
+  }, 900, true);
   const video = page.video();
   await context.close();
   const rawVideo = await video.path();
@@ -77,11 +122,13 @@ try {
   await run(ffmpegPath, ['-y', '-i', rawVideo, '-c:v', 'libx264', '-preset', 'medium', '-crf', '24', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-an', linkedInVideo]);
   await rm(rawVideo, { force: true });
 
-  const mobile = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, serviceWorkers: 'block' });
-  const mobilePage = await mobile.newPage();
-  await mobilePage.goto(`${baseURL}/#oyunlar`);
-  await mobilePage.screenshot({ path: join(screenshots, 'mobil-oyun-secimi.png'), fullPage: true });
-  await mobile.close();
+  if (!videoOnly) {
+    const mobile = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, serviceWorkers: 'block' });
+    const mobilePage = await mobile.newPage();
+    await mobilePage.goto(`${baseURL}/#oyunlar`);
+    await mobilePage.screenshot({ path: join(screenshots, 'mobil-oyun-secimi.png'), fullPage: true });
+    await mobile.close();
+  }
   await browser.close();
   process.stdout.write(`Vitrin dosyaları oluşturuldu: ${screenshots} ve ${linkedInVideo}\n`);
 } finally {
