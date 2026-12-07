@@ -24,7 +24,7 @@ Bu dosya, geliştirme sırasında alınan önemli teknik ve ürün kararlarını
 - `Kişisel Rekorlarım` düğmesi sayfa gezinmesiyle çakışmaması için oyun kartlarının altındaki orta alanda konumlandırılır; tablet ve telefonda sütun yapısına göre ortalanır.
 - Sonuç ekranı Web Share API ile cihazın paylaşım menüsünü açar; desteklenmeyen tarayıcılarda sonuç metni ve oyun bağlantısı panoya kopyalanır.
 - Playwright smoke testleri ana akışı, dört oyun modunu, başlamamış oyundan çıkışı, rekorları, tablet kaydırmasını, sosyal meta etiketlerini ve 81 il tamamlamasını sınar. GitHub Pages yayını bu testler geçmeden yapılmaz.
-- README vitrini gerçek uygulama ekran görüntüleri ve yaklaşık 10 saniyelik, hızlı tempolu MP4 demo içerir. Demo; kısa açılış mesajını, temel ekranları, Örnek Harita'yı, oynanışı ve bağlantılı kapanış kartını gösterir. Kaynak kod MIT lisanslıdır; harita verisi ve üçüncü taraf görseller kendi lisanslarını korur.
+- README vitrini gerçek uygulama ekran görüntüleri ve kısa, hızlı tempolu MP4 demo içerir. Demo; sabit bir soru açılışını, temel ekranları, Örnek Harita'yı, oynanışı ve bağlantılı kapanış kartını gösterir. Kaynak kod MIT lisanslıdır; harita verisi ve üçüncü taraf görseller kendi lisanslarını korur.
 - Ana sayfa ve Atatürk arka planları WebP olarak önceden yüklenir; PNG dosyaları uyumluluk yedeğidir. Atatürk ekranı portre çözülüp harita çizilmeden gösterilmez.
 - Oyun seçme ekranındaki `Örnek Harita`, oyun akışından bağımsız bir başvuru görünümüdür; 81 ilin adı ve plaka kodu aynı haritada gösterilir, süre ve skor başlatılmaz.
 - PWA önbelleği güncellemelerde sürümlenir ve uygulama dosyalarında ağ öncelikli strateji kullanılır. Bu karar, eski JavaScript’in oyunları bozmasını önlemek içindir.

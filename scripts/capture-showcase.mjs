@@ -77,7 +77,7 @@ async function showPromoCard(page, { kicker, title, subtitle, variant = 'default
     Object.assign(subtitleNode.style, { fontSize: '25px', color: '#dbe9df', fontWeight: '600' });
     document.body.append(card);
     requestAnimationFrame(() => { card.style.opacity = '1'; });
-  }, { kicker, title, subtitle });
+  }, { kicker, title, subtitle, variant });
   await page.waitForTimeout(duration);
   if (keepVisible) return;
   await page.evaluate(() => {
@@ -91,6 +91,20 @@ async function showPromoCard(page, { kicker, title, subtitle, variant = 'default
 try {
   await waitForServer();
   const browser = await chromium.launch();
+  const introImage = join(demoDir, '.linkedin-intro.png');
+  const introContext = await browser.newContext({ viewport: { width: 1280, height: 720 }, serviceWorkers: 'block' });
+  const introPage = await introContext.newPage();
+  await introPage.goto(baseURL);
+  await introPage.evaluate(() => document.fonts.ready);
+  await showPromoCard(introPage, {
+    kicker: '81 İL · 4 OYUN',
+    title: 'Türkiye’yi ne kadar tanıyorsun?',
+    subtitle: 'Bilgini ölç, haritayı tamamla.',
+    variant: 'intro'
+  }, 250, true);
+  await introPage.locator('#showcase-promo-card').screenshot({ path: introImage, animations: 'disabled' });
+  await introContext.close();
+
   const context = await browser.newContext({
     viewport: { width: 1280, height: 720 },
     serviceWorkers: 'block',
@@ -98,18 +112,17 @@ try {
   });
   const page = await context.newPage();
   await page.goto(baseURL);
+  await page.evaluate(async () => {
+    await document.fonts.load('700 96px "Playfair Display"');
+    await document.fonts.load('italic 700 96px "Playfair Display"');
+    await document.fonts.ready;
+  });
   if (!videoOnly) await page.screenshot({ path: join(screenshots, 'ana-sayfa.png') });
-  await showPromoCard(page, {
-    kicker: '81 İL · 4 OYUN',
-    title: 'Türkiye’yi ne kadar tanıyorsun?',
-    subtitle: 'Bilgini ölç, haritayı tamamla.',
-    variant: 'intro'
-  }, 1300);
   await page.locator('#welcome-title').evaluate((title) => {
     title.innerHTML = 'Türklerin ülkesi<br>Türkiye şehirler<br>oyununa<br>hoşgeldiniz.';
     Object.assign(title.style, { maxWidth: '720px', fontSize: '70px' });
   });
-  await page.waitForTimeout(750);
+  await page.waitForTimeout(1000);
   await page.locator('.press-key').click();
   await page.waitForTimeout(600);
   await page.getByRole('button', { name: 'Oyunları keşfet' }).click();
@@ -140,8 +153,17 @@ try {
   const rawVideo = await video.path();
   const linkedInVideo = join(demoDir, 'turkiye-harita-oyunu-linkedin.mp4');
   await rm(linkedInVideo, { force: true });
-  await run(ffmpegPath, ['-y', '-i', rawVideo, '-ss', '0.20', '-c:v', 'libx264', '-preset', 'medium', '-crf', '24', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-an', linkedInVideo]);
+  await run(ffmpegPath, [
+    '-y', '-loop', '1', '-t', '1.30', '-i', introImage, '-i', rawVideo,
+    '-filter_complex',
+    '[0:v]scale=1280:720,fps=25,format=yuv420p,setsar=1,setpts=PTS-STARTPTS[intro];' +
+    '[1:v]trim=start=0.20,setpts=PTS-STARTPTS,scale=1280:720,fps=25,format=yuv420p,setsar=1[main];' +
+    '[intro][main]concat=n=2:v=1:a=0[outv]',
+    '-map', '[outv]', '-c:v', 'libx264', '-preset', 'medium', '-crf', '24', '-pix_fmt', 'yuv420p',
+    '-movflags', '+faststart', '-an', linkedInVideo
+  ]);
   await rm(rawVideo, { force: true });
+  await rm(introImage, { force: true });
 
   if (!videoOnly) {
     const mobile = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, serviceWorkers: 'block' });

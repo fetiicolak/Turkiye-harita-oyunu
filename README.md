@@ -7,7 +7,7 @@
 
 Türkiye'nin 81 ilini dört farklı oyunla öğrenebileceğiniz; telefon, tablet ve bilgisayarda çalışan, kurulabilir ve çevrimdışı kullanılabilir bir PWA.
 
-[Oyunu oyna](https://fetiicolak.github.io/Turkiye-harita-oyunu/) · [10 saniyelik demo videosu](docs/demo/turkiye-harita-oyunu-linkedin.mp4) · [LinkedIn paylaşım metni](docs/linkedin-post.md) · [GitHub paylaşım paketi](docs/github-share.md)
+[Oyunu oyna](https://fetiicolak.github.io/Turkiye-harita-oyunu/) · [Kısa demo videosu](docs/demo/turkiye-harita-oyunu-linkedin.mp4) · [LinkedIn paylaşım metni](docs/linkedin-post.md) · [GitHub paylaşım paketi](docs/github-share.md)
 
 ## Öne çıkanlar
 
