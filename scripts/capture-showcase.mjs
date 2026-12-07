@@ -92,10 +92,15 @@ try {
   await waitForServer();
   const browser = await chromium.launch();
   const introImage = join(demoDir, '.linkedin-intro.png');
+  const welcomeImage = join(demoDir, '.linkedin-welcome.png');
+  const tributeImage = join(demoDir, '.linkedin-tribute.png');
   const introContext = await browser.newContext({ viewport: { width: 1280, height: 720 }, serviceWorkers: 'block' });
   const introPage = await introContext.newPage();
   await introPage.goto(baseURL);
-  await introPage.evaluate(() => document.fonts.ready);
+  await introPage.evaluate(async () => {
+    await document.fonts.load('700 70px "Playfair Display"');
+    await document.fonts.ready;
+  });
   await showPromoCard(introPage, {
     kicker: '81 İL · 4 OYUN',
     title: 'Türkiye’yi ne kadar tanıyorsun?',
@@ -103,6 +108,16 @@ try {
     variant: 'intro'
   }, 250, true);
   await introPage.locator('#showcase-promo-card').screenshot({ path: introImage, animations: 'disabled' });
+  await introPage.locator('#showcase-promo-card').evaluate((card) => card.remove());
+  await introPage.locator('#welcome-title').evaluate((title) => {
+    title.innerHTML = 'Türklerin ülkesi<br>Türkiye şehirler<br>oyununa<br>hoşgeldiniz.';
+    Object.assign(title.style, { maxWidth: '720px', fontSize: '70px' });
+  });
+  await introPage.locator('#welcome-screen').screenshot({ path: welcomeImage, animations: 'disabled' });
+  await introPage.locator('.press-key').click();
+  await introPage.locator('#tribute-screen.is-active').waitFor({ state: 'visible' });
+  await introPage.waitForTimeout(650);
+  await introPage.locator('#tribute-screen').screenshot({ path: tributeImage, animations: 'disabled' });
   await introContext.close();
 
   const context = await browser.newContext({
@@ -110,6 +125,7 @@ try {
     serviceWorkers: 'block',
     recordVideo: { dir: demoDir, size: { width: 1280, height: 720 } }
   });
+  const recordingStartedAt = performance.now();
   const page = await context.newPage();
   await page.goto(baseURL);
   await page.evaluate(async () => {
@@ -118,13 +134,11 @@ try {
     await document.fonts.ready;
   });
   if (!videoOnly) await page.screenshot({ path: join(screenshots, 'ana-sayfa.png') });
-  await page.locator('#welcome-title').evaluate((title) => {
-    title.innerHTML = 'Türklerin ülkesi<br>Türkiye şehirler<br>oyununa<br>hoşgeldiniz.';
-    Object.assign(title.style, { maxWidth: '720px', fontSize: '70px' });
-  });
-  await page.waitForTimeout(1000);
   await page.locator('.press-key').click();
-  await page.waitForTimeout(600);
+  await page.locator('#tribute-screen.is-active').waitFor({ state: 'visible' });
+  await page.waitForTimeout(650);
+  const mainStartSeconds = Math.max(0, ((performance.now() - recordingStartedAt) / 1000) + 0.61).toFixed(2);
+  await page.waitForTimeout(650);
   await page.getByRole('button', { name: 'Oyunları keşfet' }).click();
   await page.waitForTimeout(700);
   if (!videoOnly) await page.screenshot({ path: join(screenshots, 'oyun-secimi.png') });
@@ -154,16 +168,23 @@ try {
   const linkedInVideo = join(demoDir, 'turkiye-harita-oyunu-linkedin.mp4');
   await rm(linkedInVideo, { force: true });
   await run(ffmpegPath, [
-    '-y', '-loop', '1', '-t', '1.30', '-i', introImage, '-i', rawVideo,
+    '-y', '-loop', '1', '-t', '1.30', '-i', introImage,
+    '-loop', '1', '-t', '1.05', '-i', welcomeImage,
+    '-loop', '1', '-t', '0.90', '-i', tributeImage,
+    '-i', rawVideo,
     '-filter_complex',
     '[0:v]scale=1280:720,fps=25,format=yuv420p,setsar=1,setpts=PTS-STARTPTS[intro];' +
-    '[1:v]trim=start=0.20,setpts=PTS-STARTPTS,scale=1280:720,fps=25,format=yuv420p,setsar=1[main];' +
-    '[intro][main]concat=n=2:v=1:a=0[outv]',
+    '[1:v]scale=1280:720,fps=25,format=yuv420p,setsar=1,setpts=PTS-STARTPTS[welcome];' +
+    '[2:v]scale=1280:720,fps=25,format=yuv420p,setsar=1,setpts=PTS-STARTPTS[tribute];' +
+    `[3:v]trim=start=${mainStartSeconds},setpts=PTS-STARTPTS,scale=1280:720,fps=25,format=yuv420p,setsar=1[main];` +
+    '[intro][welcome][tribute][main]concat=n=4:v=1:a=0[outv]',
     '-map', '[outv]', '-c:v', 'libx264', '-preset', 'medium', '-crf', '24', '-pix_fmt', 'yuv420p',
     '-movflags', '+faststart', '-an', linkedInVideo
   ]);
   await rm(rawVideo, { force: true });
   await rm(introImage, { force: true });
+  await rm(welcomeImage, { force: true });
+  await rm(tributeImage, { force: true });
 
   if (!videoOnly) {
     const mobile = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, serviceWorkers: 'block' });
