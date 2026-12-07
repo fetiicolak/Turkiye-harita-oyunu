@@ -76,7 +76,7 @@ try {
   await waitForServer();
   const browser = await chromium.launch();
   const context = await browser.newContext({
-    viewport: { width: 1440, height: 900 },
+    viewport: { width: 1280, height: 720 },
     serviceWorkers: 'block',
     recordVideo: { dir: demoDir, size: { width: 1280, height: 720 } }
   });
