@@ -1,10 +1,13 @@
 # Türkiye Harita Oyunu
 
+[![GitHub Pages](https://github.com/fetiicolak/Turkiye-harita-oyunu/actions/workflows/pages.yml/badge.svg)](https://github.com/fetiicolak/Turkiye-harita-oyunu/actions/workflows/pages.yml)
+[![Lisans: MIT](https://img.shields.io/badge/Lisans-MIT-0f4c3a.svg)](LICENSE)
+
 ![Türkiye Harita Oyunu sosyal paylaşım kapağı](dist/assets/linkedin-preview.png)
 
 Türkiye'nin 81 ilini dört farklı oyunla öğrenebileceğiniz; telefon, tablet ve bilgisayarda çalışan, kurulabilir ve çevrimdışı kullanılabilir bir PWA.
 
-[Oyunu oyna](https://fetiicolak.github.io/Turkiye-harita-oyunu/) · [17 saniyelik demo videosu](docs/demo/turkiye-harita-oyunu-linkedin.mp4) · [Hazır LinkedIn paylaşım metni](docs/linkedin-post.md)
+[Oyunu oyna](https://fetiicolak.github.io/Turkiye-harita-oyunu/) · [17 saniyelik demo videosu](docs/demo/turkiye-harita-oyunu-linkedin.mp4) · [LinkedIn paylaşım metni](docs/linkedin-post.md) · [GitHub paylaşım paketi](docs/github-share.md)
 
 ## Öne çıkanlar
 
@@ -75,6 +78,10 @@ npm run capture:showcase
 ```
 
 Teknik kararların geçmişi [Chat.md](Chat.md) dosyasında tutulur.
+
+## Geri bildirim ve katkı
+
+Bir hata bulduysanız veya geliştirme öneriniz varsa [yeni bir GitHub Issue açabilirsiniz](https://github.com/fetiicolak/Turkiye-harita-oyunu/issues/new). Hata bildiriminde kullandığınız cihazı, tarayıcıyı ve mümkünse ekran görüntüsünü eklemeniz sorunun daha hızlı incelenmesini sağlar.
 
 ## Veri ve görsel kaynakları
 
