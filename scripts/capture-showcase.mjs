@@ -123,7 +123,7 @@ try {
   await page.locator('#start-game-button').waitFor({ state: 'visible' });
   await page.waitForTimeout(350);
   await page.locator('#start-game-button').click();
-  for (const city of ['Burdur', 'İstanbul', 'Antalya']) {
+  for (const city of ['Burdur', 'İstanbul', 'Ankara', 'Antalya', 'İzmir']) {
     await page.locator('#answer-input').fill(city);
     await page.locator('#answer-form').evaluate((form) => form.requestSubmit());
     await page.waitForTimeout(260);
