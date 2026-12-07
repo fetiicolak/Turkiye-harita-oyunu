@@ -88,8 +88,15 @@ button { cursor: pointer; }
 .selection-header h2 { margin: 0; font: 700 clamp(2.7rem, 5vw, 5.6rem)/1 var(--serif); }
 .selection-header > p { max-width: 400px; margin: 0; color: var(--muted); line-height: 1.65; }
 .mode-actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; max-width: 1440px; width: 100%; margin: 1.25rem auto 0; }
-.records-button { grid-column: 2 / 4; justify-self: center; width: clamp(210px, 24vw, 320px); border: 1px solid var(--line); border-radius: 999px; padding: .8rem 1.1rem; background: rgba(255,255,255,.72); color: var(--ink); font-weight: 700; box-shadow: 0 10px 30px rgba(42,38,25,.08); }
-.records-button:hover { border-color: var(--gold); background: #fffaf0; transform: translateY(-2px); }
+.mode-action-button { display: flex; align-items: center; justify-content: center; gap: .75rem; width: 100%; border: 1px solid var(--line); border-radius: 999px; padding: .65rem 1rem; background: rgba(255,255,255,.72); color: var(--ink); text-align: left; box-shadow: 0 10px 30px rgba(42,38,25,.08); transition: .2s ease; }
+.mode-action-button:hover { border-color: var(--gold); background: #fffaf0; transform: translateY(-2px); }
+.mode-action-button > span:last-child { display: grid; gap: .08rem; }
+.mode-action-button strong { font-size: .88rem; }
+.mode-action-button small { color: var(--muted); font-size: .68rem; }
+.mode-action-mark { display: grid; flex: 0 0 auto; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--red); color: white; font-size: .72rem; font-weight: 800; }
+.reference-map-button { grid-column: 2; }
+.records-button { grid-column: 3; }
+.records-button .mode-action-mark { background: var(--green); font-size: .9rem; }
 .mode-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; max-width: 1440px; width: 100%; margin: auto; }
 .mode-card { position: relative; min-height: 470px; overflow: hidden; border: 0; border-radius: 22px; padding: 1.5rem; text-align: left; color: white; box-shadow: var(--shadow); transition: transform .3s ease, box-shadow .3s ease; }
 .mode-card:hover { transform: translateY(-8px); box-shadow: 0 30px 80px rgba(42,38,25,.22); }
@@ -197,11 +204,28 @@ button { cursor: pointer; }
 .record-row small { grid-column: 1 / -1; color: var(--muted); }
 .record-best { border-color: rgba(201,152,53,.48); background: #fff9e9; }
 .records-actions { display: flex; justify-content: flex-end; gap: .65rem; margin-top: 1.25rem; }
+.reference-map-dialog { z-index: 40; }
+.reference-map-card { display: flex; flex-direction: column; width: min(1320px, 100%); min-width: 0; max-width: 100%; height: min(900px, calc(100dvh - 3rem)); padding: clamp(1rem, 2.4vw, 2rem); text-align: left; }
+.reference-map-header { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; }
+.reference-map-header > div { min-width: 0; }
+.reference-map-header h2 { text-align: left; }
+.reference-map-header p:not(.eyebrow) { margin: .45rem 0 0; color: var(--muted); }
+.reference-map-header .secondary-button { flex: 0 0 auto; }
+.reference-map-scroll { flex: 1; width: 100%; min-width: 0; min-height: 0; margin-top: 1rem; overflow: auto; border: 1px solid var(--line); border-radius: 18px; background: radial-gradient(circle at 50% 45%, #fffdf7, #eee6d5); overscroll-behavior: contain; }
+.reference-map-stage { display: grid; place-items: center; min-width: 1080px; min-height: 540px; height: 100%; padding: 1rem; }
+#reference-map { width: 100%; height: auto; max-height: 100%; filter: drop-shadow(0 16px 16px rgba(39,52,43,.12)); }
+.reference-province { fill: #e8dcc0; stroke: #fffdf7; stroke-width: 1.2; vector-effect: non-scaling-stroke; transition: fill .18s ease, filter .18s ease; }
+.reference-province:hover, .reference-province:focus { fill: #d9b65e; outline: none; filter: brightness(1.04); }
+.reference-label { fill: var(--ink); stroke: rgba(255,253,247,.92); stroke-width: 2.1px; paint-order: stroke; text-anchor: middle; pointer-events: none; }
+.reference-label .plate { font: 800 8px var(--sans); }
+.reference-label .city { font: 700 6.2px var(--sans); }
+.reference-map-hint { display: none; margin: .65rem 0 0 !important; font-size: .72rem; }
 
 @media (max-width: 1000px) {
   .mode-grid { grid-template-columns: repeat(2, 1fr); }
   .mode-actions { grid-template-columns: repeat(2, 1fr); }
-  .records-button { grid-column: 1 / -1; }
+  .reference-map-button { grid-column: 1; }
+  .records-button { grid-column: 2; }
   .mode-card { min-height: 390px; }
   .mode-icon { margin: 2rem auto; }
   .game-layout { grid-template-columns: 1fr; }
@@ -273,7 +297,15 @@ button { cursor: pointer; }
   .selection-header > p { margin-top: 1rem; }
   .mode-grid { grid-template-columns: 1fr; }
   .mode-actions { grid-template-columns: 1fr; margin-top: 1rem; }
-  .records-button { grid-column: 1; width: min(280px, 78vw); }
+  .mode-action-button { grid-column: 1; justify-self: center; width: min(300px, 82vw); }
+  .reference-map-dialog { padding: .75rem; }
+  .reference-map-card { height: calc(100dvh - 1.5rem); padding: 1rem; }
+  .reference-map-header { align-items: flex-start; gap: .75rem; }
+  .reference-map-header h2 { font-size: 2rem; }
+  .reference-map-header p:not(.eyebrow) { font-size: .78rem; }
+  .reference-map-header .secondary-button { padding: .65rem .9rem; }
+  .reference-map-stage { min-width: 980px; min-height: 490px; }
+  .reference-map-hint { display: block; }
   .mode-card { min-height: 330px; }
   .mode-icon { position: absolute; right: 1.5rem; top: 1.5rem; width: 70px; height: 70px; margin: 0; }
   .mode-card strong { margin-top: 7rem; }

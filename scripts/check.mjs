@@ -61,10 +61,10 @@ if (!html.includes('rel="manifest"') || !html.includes('id="install-app"')) {
 }
 if (html.includes('favicon.svg') || html.includes('app-icon.svg')) throw new Error('Eski SVG ikon bağlantısı hâlâ HTML içinde.');
 if ((html.match(/data-mode=/g) ?? []).length !== 4) throw new Error('Dört oyun modu kartı bulunamadı.');
-for (const id of ['timer-pause', 'timer-disable', 'tribute-map', 'start-game-button', 'save-time-prompt', 'exit-button', 'exit-dialog', 'finish-missing', 'records-button', 'records-dialog', 'share-result']) {
+for (const id of ['timer-pause', 'timer-disable', 'tribute-map', 'start-game-button', 'save-time-prompt', 'exit-button', 'exit-dialog', 'finish-missing', 'records-button', 'records-dialog', 'reference-map-button', 'reference-map-dialog', 'reference-map', 'share-result']) {
   if (!html.includes(`id="${id}"`)) throw new Error(`Yeni arayüz denetimi eksik: ${id}`);
 }
-if (!html.includes('styles.css?v=12') || !html.includes('app.js?v=12')) {
+if (!html.includes('styles.css?v=13') || !html.includes('app.js?v=13')) {
   throw new Error('Güncel önbellek sürümü HTML bağlantılarına eklenmemiş.');
 }
 for (const meta of ['og:title', 'og:description', 'og:image', 'og:url', 'twitter:card']) {

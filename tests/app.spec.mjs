@@ -89,23 +89,41 @@ test('kaydedilmiş sonuç rekor penceresinde görünür', async ({ page }) => {
   await expect(page.locator('.record-row')).toContainText('01:35');
 });
 
-test('kişisel rekorlar düğmesi oyun kartlarının altında ortalanır', async ({ page }) => {
+test('örnek harita 81 ilin adını ve plakasını oyun başlatmadan gösterir', async ({ page }) => {
+  await page.goto('/#oyunlar');
+  await page.locator('#reference-map-button').click();
+  await expect(page.locator('#reference-map-dialog')).toBeVisible();
+  await expect(page.locator('#reference-map .reference-province')).toHaveCount(81);
+  await expect(page.locator('#reference-map .reference-label')).toHaveCount(81);
+  await expect(page.locator('[data-reference-label="15"]')).toContainText('15');
+  await expect(page.locator('[data-reference-label="15"]')).toContainText('Burdur');
+  await expect(page.locator('#game-screen')).not.toHaveClass(/is-active/);
+  await expect(page.locator('#timer')).toHaveText('00:00');
+  await page.locator('#reference-map-close').click();
+  await expect(page.locator('#reference-map-dialog')).toBeHidden();
+});
+
+test('örnek harita ve kişisel rekorlar düğmeleri oyun kartlarının altında hizalanır', async ({ page }) => {
   await page.goto('/#oyunlar');
   const navBox = await page.locator('#mode-screen .screen-nav').boundingBox();
+  const referenceBox = await page.locator('#reference-map-button').boundingBox();
   const recordBox = await page.locator('#records-button').boundingBox();
   const secondCardBox = await page.locator('.mode-card').nth(1).boundingBox();
   const thirdCardBox = await page.locator('.mode-card').nth(2).boundingBox();
 
   expect(navBox).not.toBeNull();
+  expect(referenceBox).not.toBeNull();
   expect(recordBox).not.toBeNull();
   expect(secondCardBox).not.toBeNull();
   expect(thirdCardBox).not.toBeNull();
+  expect(referenceBox.y).toBeGreaterThan(secondCardBox.y + secondCardBox.height);
   expect(recordBox.y).toBeGreaterThan(secondCardBox.y + secondCardBox.height);
   expect(recordBox.y).toBeGreaterThan(navBox.y + navBox.height);
 
-  const middleCardsCenter = (secondCardBox.x + secondCardBox.width / 2 + thirdCardBox.x + thirdCardBox.width / 2) / 2;
+  const referenceCenter = referenceBox.x + referenceBox.width / 2;
   const recordCenter = recordBox.x + recordBox.width / 2;
-  expect(Math.abs(recordCenter - middleCardsCenter)).toBeLessThan(3);
+  expect(Math.abs(referenceCenter - (secondCardBox.x + secondCardBox.width / 2))).toBeLessThan(3);
+  expect(Math.abs(recordCenter - (thirdCardBox.x + thirdCardBox.width / 2))).toBeLessThan(3);
 });
 
 test('tablet dokunma hareketiyle sayfalar arasında ilerler ve geri döner', async ({ browser }) => {

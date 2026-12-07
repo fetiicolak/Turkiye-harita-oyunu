@@ -13,6 +13,7 @@ Türkiye'nin 81 ilini dört farklı oyunla öğrenebileceğiniz; telefon, tablet
 - Kullanıcının **Başla** düğmesiyle kontrol ettiği süre
 - Süreyi durdurma, devam ettirme ve kapatma
 - Kişisel rekorları cihazda saklama ve görüntüleme
+- Oyun seçme ekranından 81 ilin adını ve plaka kodunu gösteren örnek haritayı inceleme
 - Sonucu telefonun paylaşım menüsüyle paylaşma veya panoya kopyalama
 - Klavye, fare, dokunmatik ekran ve tablet kaydırma desteği
 - PWA olarak kurulum ve çevrimdışı çalışma

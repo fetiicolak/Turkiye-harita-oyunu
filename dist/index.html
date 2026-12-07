@@ -30,7 +30,7 @@
   <link rel="preload" as="image" href="assets/kapak-turkiye-kure-mobil.webp" type="image/webp" media="(max-width: 640px), (max-width: 1180px) and (orientation: portrait)" fetchpriority="high">
   <link rel="preload" as="image" href="assets/ataturk-portre.webp" type="image/webp" fetchpriority="low">
   <link rel="preload" as="fetch" href="assets/turkiye_iller.geojson" crossorigin fetchpriority="low">
-  <link rel="stylesheet" href="styles.css?v=12">
+  <link rel="stylesheet" href="styles.css?v=13">
 </head>
 <body>
   <main id="app">
@@ -107,8 +107,15 @@
           <span class="mode-cta">Oyuna başla</span>
         </button>
       </div>
-      <div class="mode-actions">
-        <button id="records-button" class="records-button" type="button">Kişisel Rekorlarım</button>
+      <div class="mode-actions" aria-label="Oyun dışı araçlar">
+        <button id="reference-map-button" class="mode-action-button reference-map-button" type="button">
+          <span class="mode-action-mark" aria-hidden="true">81</span>
+          <span><strong>Örnek Harita</strong><small>İl adları ve plaka kodları</small></span>
+        </button>
+        <button id="records-button" class="mode-action-button records-button" type="button">
+          <span class="mode-action-mark" aria-hidden="true">★</span>
+          <span><strong>Kişisel Rekorlarım</strong><small>Kayıtlı sürelerini gör</small></span>
+        </button>
       </div>
     </section>
 
@@ -197,6 +204,25 @@
       </div>
     </section>
 
+    <div id="reference-map-dialog" class="finish-dialog reference-map-dialog" role="dialog" aria-modal="true" aria-labelledby="reference-map-title" hidden>
+      <div class="finish-card reference-map-card">
+        <header class="reference-map-header">
+          <div>
+            <p class="eyebrow">81 İL · 81 PLAKA</p>
+            <h2 id="reference-map-title">Örnek Harita</h2>
+            <p>Türkiye'nin illerini ve plaka kodlarını birlikte incele.</p>
+          </div>
+          <button id="reference-map-close" class="secondary-button" type="button">Kapat</button>
+        </header>
+        <div class="reference-map-scroll">
+          <div class="reference-map-stage">
+            <svg id="reference-map" viewBox="0 0 1000 500" role="img" aria-label="Türkiye'nin 81 ilinin adını ve plaka kodunu gösteren örnek harita"></svg>
+          </div>
+        </div>
+        <p class="reference-map-hint">Telefonda haritanın tamamını incelemek için sağa ve sola kaydırabilirsin.</p>
+      </div>
+    </div>
+
     <div id="records-dialog" class="finish-dialog" role="dialog" aria-modal="true" aria-labelledby="records-title" hidden>
       <div class="finish-card records-card">
         <p class="eyebrow">BU CİHAZDAKİ KAYITLAR</p>
@@ -218,6 +244,6 @@
     <strong>Ana ekrana ekle</strong>
     <p id="install-guide-text">Tarayıcı menüsünü açıp “Uygulamayı yükle” seçeneğini kullan.</p>
   </div>
-  <script src="app.js?v=12" defer></script>
+  <script src="app.js?v=13" defer></script>
 </body>
 </html>

@@ -1,5 +1,6 @@
 const state = {
   geo: null,
+  mapBounds: null,
   provinces: [],
   mode: null,
   startedAt: null,
@@ -30,6 +31,8 @@ const timerPauseButton = document.querySelector('#timer-pause');
 const timerDisableButton = document.querySelector('#timer-disable');
 const startGameButton = document.querySelector('#start-game-button');
 const recordsDialog = document.querySelector('#records-dialog');
+const referenceMapDialog = document.querySelector('#reference-map-dialog');
+const referenceMap = document.querySelector('#reference-map');
 const recordsList = document.querySelector('#records-list');
 const recordsEmpty = document.querySelector('#records-empty');
 const shareStatus = document.querySelector('#share-status');
@@ -234,6 +237,7 @@ function buildMap() {
   const width = (maxX - minX) * scale;
   const height = (maxY - minY) * scale;
   const bounds = { minX, maxX, minY, maxY, scale, offsetX: (1000 - width) / 2, offsetY: (500 - height) / 2 };
+  state.mapBounds = bounds;
 
   state.provinces = state.geo.features.map((feature) => {
     const coords = featureCoordinates(feature);
@@ -274,9 +278,46 @@ function buildMap() {
     tributeFragment.append(path);
   });
   tributeMap.replaceChildren(tributeFragment);
+  buildReferenceMap();
   document.querySelector('#map-loader')?.remove();
   document.querySelector('#map-shell').setAttribute('aria-busy', 'false');
   buildPlateBoard();
+}
+
+function buildReferenceMap() {
+  const provinceFragment = document.createDocumentFragment();
+  const labelFragment = document.createDocumentFragment();
+  state.provinces.forEach((province) => {
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    const labelText = `${province.plate.toString().padStart(2, '0')} — ${province.name}`;
+    path.setAttribute('d', provincePath(province.feature, state.mapBounds));
+    path.setAttribute('class', 'reference-province');
+    path.setAttribute('data-reference-plate', province.plate);
+    path.setAttribute('tabindex', '0');
+    path.setAttribute('aria-label', labelText);
+    const title = document.createElementNS('http://www.w3.org/2000/svg', 'title');
+    title.textContent = labelText;
+    path.append(title);
+    provinceFragment.append(path);
+
+    const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    text.setAttribute('x', province.cx);
+    text.setAttribute('y', province.cy - 2);
+    text.setAttribute('class', 'reference-label');
+    text.setAttribute('data-reference-label', province.plate);
+    const plate = document.createElementNS('http://www.w3.org/2000/svg', 'tspan');
+    plate.setAttribute('x', province.cx);
+    plate.setAttribute('class', 'plate');
+    plate.textContent = province.plate.toString().padStart(2, '0');
+    const city = document.createElementNS('http://www.w3.org/2000/svg', 'tspan');
+    city.setAttribute('x', province.cx);
+    city.setAttribute('dy', '7');
+    city.setAttribute('class', 'city');
+    city.textContent = province.name;
+    text.append(plate, city);
+    labelFragment.append(text);
+  });
+  referenceMap.replaceChildren(provinceFragment, labelFragment);
 }
 
 function pathFor(province) {
@@ -646,6 +687,15 @@ document.querySelector('#share-result').addEventListener('click', shareResult);
 document.querySelector('#records-button').addEventListener('click', () => {
   renderRecords();
   recordsDialog.hidden = false;
+});
+document.querySelector('#reference-map-button').addEventListener('click', async () => {
+  await mapReadyPromise.catch(() => undefined);
+  referenceMapDialog.hidden = false;
+  document.querySelector('#reference-map-close').focus();
+});
+document.querySelector('#reference-map-close').addEventListener('click', () => { referenceMapDialog.hidden = true; });
+referenceMapDialog.addEventListener('click', (event) => {
+  if (event.target === referenceMapDialog) referenceMapDialog.hidden = true;
 });
 document.querySelector('#records-close').addEventListener('click', () => { recordsDialog.hidden = true; });
 recordsDialog.addEventListener('click', (event) => {
