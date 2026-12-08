@@ -1,7 +1,7 @@
 # Türkiye Harita Oyunu
 
 [![GitHub Pages](https://github.com/fetiicolak/Turkiye-harita-oyunu/actions/workflows/pages.yml/badge.svg)](https://github.com/fetiicolak/Turkiye-harita-oyunu/actions/workflows/pages.yml)
-[![Lisans: MIT](https://img.shields.io/badge/Lisans-MIT-0f4c3a.svg)](LICENSE)
+[![Lisans: All Rights Reserved](https://img.shields.io/badge/Lisans-All_Rights_Reserved-7a1f1f.svg)](LICENSE)
 
 ![Türkiye Harita Oyunu sosyal paylaşım kapağı](dist/assets/linkedin-preview.png)
 
@@ -91,4 +91,4 @@ Bir hata bulduysanız veya geliştirme öneriniz varsa [yeni bir GitHub Issue a�
 
 ## Lisans
 
-Uygulama kaynak kodu [MIT Lisansı](LICENSE) ile yayımlanır. Harita verisi ve üçüncü taraf görseller kendi lisanslarına tabidir.
+Bu lisans değişikliğini içeren commit ve sonraki sürümlerde Feti Çolak'a ait özgün kaynak kod [All Rights Reserved](LICENSE) kapsamındadır. Önceki commitlerde MIT Lisansı ile verilmiş haklar geçerliliğini korur; değişiklik ileriye dönüktür. Harita verisi, üçüncü taraf yazılım ve görseller kendi lisanslarına tabidir.
