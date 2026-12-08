@@ -1,21 +1,34 @@
-MIT License
+PROPRIETARY LICENSE — ALL RIGHTS RESERVED
 
 Copyright (c) 2026 Feti Çolak
+All Rights Reserved.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+Effective date: December 8, 2026.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+This notice applies to the commit that introduced it and to all later versions
+of this project. No permission is granted to use, copy, modify, merge, publish,
+distribute, sublicense, sell, or create derivative works from the original
+material covered by this notice without the prior written permission of the
+copyright holder.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+Public availability of the source code, including availability on GitHub, does
+not grant any license or permission beyond viewing the repository through
+GitHub's ordinary features.
+
+PROSPECTIVE CHANGE FROM MIT
+
+Project versions represented by commits preceding the commit that introduced
+this notice were released under the MIT License and remain available under the
+terms granted for those versions. This prospective change does not revoke any
+rights already granted under the MIT License for those earlier versions.
+
+THIRD-PARTY MATERIALS
+
+This notice applies only to original material owned by Feti Çolak. Third-party
+software, dependencies, map data, images, fonts, and other materials remain
+subject to their respective licenses, copyright notices, and terms. Nothing in
+this notice restricts rights granted by those third-party licenses.
+
+THE ORIGINAL MATERIAL IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NONINFRINGEMENT.
