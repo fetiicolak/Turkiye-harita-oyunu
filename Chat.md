@@ -24,9 +24,15 @@ Bu dosya, geliştirme sırasında alınan önemli teknik ve ürün kararlarını
 - `Kişisel Rekorlarım` düğmesi sayfa gezinmesiyle çakışmaması için oyun kartlarının altındaki orta alanda konumlandırılır; tablet ve telefonda sütun yapısına göre ortalanır.
 - Sonuç ekranı Web Share API ile cihazın paylaşım menüsünü açar; desteklenmeyen tarayıcılarda sonuç metni ve oyun bağlantısı panoya kopyalanır.
 - Playwright smoke testleri ana akışı, dört oyun modunu, başlamamış oyundan çıkışı, rekorları, tablet kaydırmasını, sosyal meta etiketlerini ve 81 il tamamlamasını sınar. GitHub Pages yayını bu testler geçmeden yapılmaz.
-- README vitrini gerçek uygulama ekran görüntüleri ve kısa, hızlı tempolu MP4 demo içerir. Demo; sabit bir soru açılışını, temel ekranları, Örnek Harita'yı, oynanışı ve bağlantılı kapanış kartını gösterir. Kaynak kod MIT lisanslıdır; harita verisi ve üçüncü taraf görseller kendi lisanslarını korur.
+- README vitrini gerçek uygulama ekran görüntüleri ve kısa, hızlı tempolu MP4 demo içerir. Demo; sabit bir soru açılışını, temel ekranları, Örnek Harita'yı, oynanışı ve bağlantılı kapanış kartını gösterir. Lisans değişikliğinden itibaren özgün kaynak kod All Rights Reserved kapsamındadır (önceki commitlerdeki MIT hakları korunur); harita verisi ve üçüncü taraf görseller kendi lisanslarını korur.
 - Ana sayfa ve Atatürk arka planları WebP olarak önceden yüklenir; PNG dosyaları uyumluluk yedeğidir. Atatürk ekranı portre çözülüp harita çizilmeden gösterilmez.
 - Oyun seçme ekranındaki `Örnek Harita`, oyun akışından bağımsız bir başvuru görünümüdür; 81 ilin adı ve plaka kodu aynı haritada gösterilir, süre ve skor başlatılmaz.
+- Dinle & Bul, cihazdaki Türkçe sesler arasından en kaliteli olanı (Natural/Neural/Online, Google, Yelda vb.) otomatik seçer; uygun ses yoksa tarayıcının varsayılan Türkçe sesi kullanılır.
+- Süre kapalıyken kaydedilen sonuçlarda süre saklanmaz (`seconds: null`) ve bu kayıtlar en iyi süre hesabına girmez.
+- `#oyun` adresi oyun seçilmeden açılırsa (yenileme, doğrudan bağlantı, geri/ileri) oyun seçimi ekranına yönlendirilir.
+- Sosyal önizleme görseli (`linkedin-preview.png`) çevrimdışı önbelleğe alınmaz; oyun için gerekli değildir.
+- `npm run check` yalnızca yayın için gereken dosyaları zorunlu tutar; README/LinkedIn vitrin dosyaları eksikse uyarı verir, yayını durdurmaz.
+- CI testleri pull request'lerde de çalışır; GitHub Pages yayını yalnızca `main`'e push'ta ve testler geçince yapılır. CI, yalnızca vitrin videosu için gereken `ffmpeg-static` indirmesini `--ignore-scripts` ile atlar.
 - PWA önbelleği güncellemelerde sürümlenir ve uygulama dosyalarında ağ öncelikli strateji kullanılır. Bu karar, eski JavaScript’in oyunları bozmasını önlemek içindir.
 
 ## Görsel kararlar
@@ -44,6 +50,9 @@ Bu dosya, geliştirme sırasında alınan önemli teknik ve ürün kararlarını
 
 - 2026-11-20: Sonuç penceresi oyun başında görünüyordu. Neden, `.finish-dialog` sınıfındaki `display: grid` kuralının HTML `hidden` niteliğini ezmesiydi. `.finish-dialog[hidden] { display: none !important; }` kuralıyla düzeltildi ve otomatik kontrole eklendi.
 - 2026-11-20: Plaka oyununda doğru cevaptan sonra ilk eksik plakaya dönülüyordu. Sonraki seçim, cevaplanan plakadan sonraki ilk eksik kodu bulacak; listenin sonunda gerekirse başa saracak şekilde değiştirildi.
+
+- 2026-12-21: Dinle & Bul'da doğru cevaptan sonraki kısa bekleme sırasında aynı ile tekrar tıklanınca ses ve sıradaki il iki kez tetikleniyordu. Mevcut il tamamlandıysa tıklama yok sayılıyor.
+- 2026-12-21: Service worker, hata dönen sayfa cevaplarını da `index.html` olarak önbelleğe yazabiliyordu. Artık yalnızca `response.ok` cevaplar saklanıyor.
 
 ## Bakım notu
 

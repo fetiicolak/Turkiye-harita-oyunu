@@ -120,14 +120,14 @@ function saveRecords(records) {
 
 function renderRecords() {
   const records = loadRecords()
-    .filter((record) => modeMeta[record.mode] && Number.isFinite(Number(record.seconds)))
+    .filter((record) => modeMeta[record.mode] && (record.seconds === null || Number.isFinite(Number(record.seconds))))
     .sort((a, b) => new Date(b.savedAt || 0) - new Date(a.savedAt || 0));
   recordsEmpty.hidden = records.length > 0;
   document.querySelector('#records-clear').hidden = records.length === 0;
   const bestByMode = new Map();
   records.forEach((record) => {
     const completed = Number(record.completed ?? 81);
-    if (completed !== 81) return;
+    if (completed !== 81 || record.seconds === null) return;
     const current = bestByMode.get(record.mode);
     if (!current || Number(record.seconds) < Number(current.seconds)) bestByMode.set(record.mode, record);
   });
@@ -136,7 +136,7 @@ function renderRecords() {
     const isBest = bestByMode.get(record.mode) === record;
     const date = record.savedAt ? new Intl.DateTimeFormat('tr-TR', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(record.savedAt)) : 'Tarih yok';
     const detail = completed === 81 ? `81 / 81 il · ${date}` : `${completed} / 81 il · ${81 - completed} eksik · ${date}`;
-    return `<div class="record-row${isBest ? ' record-best' : ''}"><strong>${modeMeta[record.mode].title}${isBest ? ' · En iyi' : ''}</strong><span>${formatTime(Number(record.seconds))}</span><small>${detail}</small></div>`;
+    return `<div class="record-row${isBest ? ' record-best' : ''}"><strong>${modeMeta[record.mode].title}${isBest ? ' · En iyi' : ''}</strong><span>${record.seconds === null ? 'Süre yok' : formatTime(Number(record.seconds))}</span><small>${detail}</small></div>`;
   }).join('');
 }
 
@@ -377,6 +377,7 @@ function handleProvinceClick(province) {
     document.querySelector('#answer-input')?.focus();
     setFeedback('Şimdi seçtiğin ilin adını yaz.');
   } else if (state.mode === 'listen') {
+    if (!state.current || state.completed.has(state.current.plate)) return;
     if (province.plate === state.current.plate) {
       markComplete(province);
       playListenFeedback(true);
@@ -452,13 +453,41 @@ function shuffle(values) {
   return copy;
 }
 
+let turkishVoice = null;
+
+function voiceScore(voice) {
+  const name = voice.name.toLowerCase();
+  let score = 0;
+  if (/natural|neural|online|premium|enhanced|geliştirilmiş/.test(name)) score += 4;
+  if (name.includes('google')) score += 3;
+  if (name.includes('yelda')) score += 2;
+  if (name.includes('microsoft')) score += 1;
+  if (!voice.localService) score += 1;
+  if (voice.lang.toLowerCase().replace('_', '-') === 'tr-tr') score += 1;
+  return score;
+}
+
+function pickTurkishVoice() {
+  if (!('speechSynthesis' in window)) return;
+  const voices = speechSynthesis.getVoices().filter((voice) => voice.lang?.toLowerCase().startsWith('tr'));
+  turkishVoice = voices.sort((a, b) => voiceScore(b) - voiceScore(a))[0] || null;
+}
+
+if ('speechSynthesis' in window) {
+  pickTurkishVoice();
+  speechSynthesis.addEventListener?.('voiceschanged', pickTurkishVoice);
+}
+
 function speakCurrent() {
   if (!state.current) return;
   if (!('speechSynthesis' in window)) return setFeedback(`Ses özelliği bu tarayıcıda yok. Bulman gereken il: ${state.current.name}`, 'error');
   speechSynthesis.cancel();
+  if (!turkishVoice) pickTurkishVoice();
   const utterance = new SpeechSynthesisUtterance(state.current.name);
   utterance.lang = 'tr-TR';
-  utterance.rate = .88;
+  if (turkishVoice) utterance.voice = turkishVoice;
+  utterance.rate = .95;
+  utterance.pitch = 1;
   speechSynthesis.speak(utterance);
 }
 
@@ -621,7 +650,7 @@ function answerSaveTime(shouldSave) {
     try {
       const records = loadRecords();
       const missing = state.provinces.filter((province) => !state.completed.has(province.plate)).map((province) => province.name);
-      records.push({ mode: state.mode, seconds: state.elapsed, completed: state.completed.size, missing, partial: state.partialFinish, savedAt: new Date().toISOString() });
+      records.push({ mode: state.mode, seconds: state.timerEnabled ? state.elapsed : null, completed: state.completed.size, missing, partial: state.partialFinish, savedAt: new Date().toISOString() });
       saveRecords(records);
       status.textContent = state.partialFinish ? 'İlerlemeniz ve süreniz bu cihazda kaydedildi.' : 'Süreniz bu cihazda kaydedildi.';
     } catch {
@@ -792,9 +821,14 @@ window.addEventListener('keydown', (event) => {
   else if (document.querySelector('#tribute-screen').classList.contains('is-active')) showScreen('mode-screen');
 });
 
+function availableScreen(screen) {
+  return screen === 'game-screen' && !state.mode ? 'mode-screen' : screen;
+}
+
 window.addEventListener('popstate', (event) => {
-  const screen = event.state?.screen || hashScreens[window.location.hash] || 'welcome-screen';
-  showScreen(screen, { historyAction: 'none' });
+  const requested = event.state?.screen || hashScreens[window.location.hash] || 'welcome-screen';
+  const screen = availableScreen(requested);
+  showScreen(screen, { historyAction: screen === requested ? 'none' : 'replace' });
 });
 
 const swipeRoutes = {
@@ -850,4 +884,4 @@ const mapReadyPromise = fetch('assets/turkiye_iller.geojson')
   });
 const tributeReadyPromise = Promise.allSettled([tributePortraitReadyPromise, mapReadyPromise]);
 
-showScreen(hashScreens[window.location.hash] || 'welcome-screen', { historyAction: 'replace' });
+showScreen(availableScreen(hashScreens[window.location.hash] || 'welcome-screen'), { historyAction: 'replace' });

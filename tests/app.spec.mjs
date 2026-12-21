@@ -189,3 +189,28 @@ test('81 il tamamlanınca sonuç kaydedilir ve paylaşılır', async ({ page }) 
   await page.locator('#share-result').click();
   await expect.poll(() => page.evaluate(() => window.__sharedResult?.text)).toContain('81 / 81');
 });
+
+test('oyun seçilmeden açılan oyun adresi oyun seçimine yönlenir', async ({ page }) => {
+  await page.goto('/#oyun');
+  await expect(page.locator('#mode-screen')).toHaveClass(/is-active/);
+  await expect(page).toHaveURL(/#oyunlar$/);
+});
+
+test('Dinle ve Bul en kaliteli Türkçe sesi seçer', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.__spoken = [];
+    const voices = [
+      { name: 'English Voice', lang: 'en-US', localService: true },
+      { name: 'Basic Turkish', lang: 'tr-TR', localService: true },
+      { name: 'Microsoft Emel Online (Natural) - Turkish', lang: 'tr-TR', localService: false }
+    ];
+    window.SpeechSynthesisUtterance = class { constructor(text) { this.text = text; } };
+    Object.defineProperty(window, 'speechSynthesis', {
+      value: { getVoices: () => voices, cancel() {}, speak: (utterance) => window.__spoken.push(utterance), addEventListener() {} }
+    });
+  });
+  await page.goto('/#oyunlar');
+  await page.locator('[data-mode="listen"]').click();
+  await page.locator('#start-game-button').click();
+  await expect.poll(() => page.evaluate(() => window.__spoken.at(-1)?.voice?.name)).toBe('Microsoft Emel Online (Natural) - Turkish');
+});

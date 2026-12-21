@@ -16,7 +16,10 @@ const required = [
   'dist/assets/linkedin-preview.png',
   'LICENSE',
   'playwright.config.mjs',
-  'tests/app.spec.mjs',
+  'tests/app.spec.mjs'
+];
+
+const showcase = [
   'docs/demo/turkiye-harita-oyunu-linkedin.mp4',
   'docs/screenshots/ana-sayfa.png',
   'docs/screenshots/oyun-secimi.png',
@@ -25,6 +28,11 @@ const required = [
   'docs/linkedin-post.md',
   '.openai/hosting.json'
 ];
+
+for (const file of showcase) {
+  const info = await stat(file).catch(() => null);
+  if (!info?.isFile() || info.size === 0) console.warn(`Uyarı: vitrin dosyası eksik veya boş: ${file}`);
+}
 
 for (const file of required) {
   const info = await stat(file);
@@ -64,7 +72,7 @@ if ((html.match(/data-mode=/g) ?? []).length !== 4) throw new Error('Dört oyun 
 for (const id of ['timer-pause', 'timer-disable', 'tribute-map', 'start-game-button', 'save-time-prompt', 'exit-button', 'exit-dialog', 'finish-missing', 'records-button', 'records-dialog', 'reference-map-button', 'reference-map-dialog', 'reference-map', 'share-result']) {
   if (!html.includes(`id="${id}"`)) throw new Error(`Yeni arayüz denetimi eksik: ${id}`);
 }
-if (!html.includes('styles.css?v=13') || !html.includes('app.js?v=13')) {
+if (!html.includes('styles.css?v=14') || !html.includes('app.js?v=14')) {
   throw new Error('Güncel önbellek sürümü HTML bağlantılarına eklenmemiş.');
 }
 for (const meta of ['og:title', 'og:description', 'og:image', 'og:url', 'twitter:card']) {
@@ -121,5 +129,7 @@ const serviceWorker = await readFile('dist/sw.js', 'utf8');
 for (const asset of ['index.html', 'app.js', 'turkiye_iller.geojson']) {
   if (!serviceWorker.includes(asset)) throw new Error(`Çevrimdışı önbellekte eksik varlık: ${asset}`);
 }
+if (serviceWorker.includes('linkedin-preview.png')) throw new Error('Sosyal önizleme görseli çevrimdışı önbelleğe alınmamalı.');
+if (!serviceWorker.includes('if (response.ok)')) throw new Error('Service worker hatalı cevapları önbelleğe alabilir.');
 
 console.log('Kontrol başarılı: 81 il ve tüm oyun ekranları hazır.');

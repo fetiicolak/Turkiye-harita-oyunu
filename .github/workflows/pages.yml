@@ -3,22 +3,18 @@ name: GitHub Pages
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  test:
     runs-on: ubuntu-latest
     steps:
       - name: Kodu al
@@ -31,13 +27,29 @@ jobs:
           cache: npm
 
       - name: Bağımlılıkları yükle
-        run: npm ci
+        # ffmpeg-static yalnızca vitrin videosu için gerekir; indirme betiği CI'da atlanır.
+        run: npm ci --ignore-scripts
 
       - name: Chromium'u hazırla
         run: npx playwright install --with-deps chromium
 
       - name: Statik ve tarayıcı testlerini çalıştır
         run: npm test
+
+  deploy:
+    needs: test
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Kodu al
+        uses: actions/checkout@v6
 
       - name: GitHub Pages'i hazırla
         uses: actions/configure-pages@v5
