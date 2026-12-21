@@ -82,7 +82,7 @@ async function showScreen(id, { historyAction = 'push' } = {}) {
   const activeScreen = document.querySelector('.screen.is-active');
   if (activeScreen?.id === 'game-screen' && id !== 'game-screen') {
     stopTimer();
-    window.speechSynthesis?.cancel?.();
+    stopSpeech();
   }
   screens.forEach((screen) => screen.classList.toggle('is-active', screen.id === id));
   if (id === 'game-screen' && state.mode && state.gameStarted && !state.finished) startTimer();
@@ -494,7 +494,34 @@ if ('speechSynthesis' in window) {
   speechSynthesis.addEventListener?.('voiceschanged', pickTurkishVoice);
 }
 
+let provinceAudio = null;
+
+function stopSpeech() {
+  if (provinceAudio) {
+    provinceAudio.pause();
+    provinceAudio = null;
+  }
+  window.speechSynthesis?.cancel?.();
+}
+
 function speakCurrent() {
+  if (!state.current) return;
+  stopSpeech();
+  const province = state.current;
+  const audio = new Audio(`assets/sesler/${String(province.plate).padStart(2, '0')}.mp3`);
+  provinceAudio = audio;
+  let fellBack = false;
+  const fallback = () => {
+    if (fellBack || provinceAudio !== audio || state.current !== province) return;
+    fellBack = true;
+    provinceAudio = null;
+    speakWithDeviceVoice();
+  };
+  audio.addEventListener('error', fallback, { once: true });
+  audio.play()?.catch?.((error) => { if (error?.name !== 'AbortError') fallback(); });
+}
+
+function speakWithDeviceVoice() {
   if (!state.current) return;
   if (!('speechSynthesis' in window)) return setFeedback(`Ses özelliği bu tarayıcıda yok. Bulman gereken il: ${state.current.name}`, 'error');
   speechSynthesis.cancel();
@@ -568,7 +595,7 @@ function setupPlate() {
 function resetGame(mode = state.mode) {
   stopTimer();
   Object.assign(state, { mode, startedAt: null, elapsed: 0, timerId: null, timerEnabled: true, timerPaused: false, completed: new Set(), selected: null, current: null, wrongCount: 0, order: [], selectedPlate: 1, gameStarted: false, partialFinish: false, finished: false, timerWasDisabled: false });
-  window.speechSynthesis?.cancel?.();
+  stopSpeech();
   clearMap();
   plateBoard.classList.add('is-hidden');
   plateBoard.querySelectorAll('.done,.active').forEach((el) => el.classList.remove('done', 'active'));
@@ -629,7 +656,7 @@ function finishGame({ partial = false } = {}) {
   state.finished = true;
   state.partialFinish = partial;
   stopTimer();
-  window.speechSynthesis?.cancel?.();
+  stopSpeech();
   const dialog = document.querySelector('#finish-dialog');
   const missing = state.provinces.filter((province) => !state.completed.has(province.plate));
   document.querySelector('#finish-kicker').textContent = partial ? 'OYUN TAMAMLANDI' : 'TÜRKİYE TAMAM!';
@@ -765,7 +792,7 @@ timerPauseButton.addEventListener('click', () => {
   } else {
     stopTimer();
     state.timerPaused = true;
-    window.speechSynthesis?.cancel?.();
+    stopSpeech();
     if (state.gameStarted) setFeedback('Süre durduruldu. Devam etmek için Devam et düğmesine bas.');
   }
   syncTimerControls();

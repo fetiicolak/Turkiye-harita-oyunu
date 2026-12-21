@@ -50,6 +50,12 @@ if (socialPreview.readUInt32BE(16) !== 1200 || socialPreview.readUInt32BE(20) !=
   throw new Error('LinkedIn sosyal önizleme görseli 1200×627 değil.');
 }
 
+for (let plate = 1; plate <= 81; plate++) {
+  const file = `dist/assets/sesler/${String(plate).padStart(2, '0')}.mp3`;
+  const info = await stat(file).catch(() => null);
+  if (!info?.isFile() || info.size < 2000) throw new Error(`İl ses dosyası eksik veya bozuk: ${file}`);
+}
+
 const geo = JSON.parse(await readFile('dist/assets/turkiye_iller.geojson', 'utf8'));
 if (geo.features?.length !== 81) throw new Error(`Haritada 81 yerine ${geo.features?.length ?? 0} il var.`);
 const plates = geo.features.map((feature) => Number(feature.properties?.plaka)).sort((a, b) => a - b);
@@ -72,7 +78,7 @@ if ((html.match(/data-mode=/g) ?? []).length !== 4) throw new Error('Dört oyun 
 for (const id of ['timer-pause', 'timer-disable', 'tribute-map', 'start-game-button', 'save-time-prompt', 'exit-button', 'exit-dialog', 'finish-missing', 'records-button', 'records-dialog', 'reference-map-button', 'reference-map-dialog', 'reference-map', 'share-result']) {
   if (!html.includes(`id="${id}"`)) throw new Error(`Yeni arayüz denetimi eksik: ${id}`);
 }
-if (!html.includes('styles.css?v=15') || !html.includes('app.js?v=15')) {
+if (!html.includes('styles.css?v=16') || !html.includes('app.js?v=16')) {
   throw new Error('Güncel önbellek sürümü HTML bağlantılarına eklenmemiş.');
 }
 for (const meta of ['og:title', 'og:description', 'og:image', 'og:url', 'twitter:card']) {

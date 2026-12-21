@@ -87,6 +87,7 @@ Bir hata bulduysanız veya geliştirme öneriniz varsa [yeni bir GitHub Issue a�
 
 - İl sınırları: OpenStreetMap katkıcıları ve `theaiagent/turkiye_iller_geojson` (ODbL 1.0).
 - Atatürk portresi: `maliozer/ataturk_blackwhite_portrait` (MIT).
+- Dinle & Bul il seslendirmeleri: [ElevenLabs](https://elevenlabs.io) ile üretilmiştir (Voice Design ile oluşturulan "Türk Spiker" sesi).
 - Projeye özel kapaklar, sosyal önizleme ve uygulama ikonları: OpenAI ImageGen.
 
 ## Lisans

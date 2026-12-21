@@ -196,7 +196,26 @@ test('oyun seçilmeden açılan oyun adresi oyun seçimine yönlenir', async ({ 
   await expect(page).toHaveURL(/#oyunlar$/);
 });
 
-test('Dinle ve Bul en kaliteli Türkçe sesi seçer', async ({ page }) => {
+test('Dinle ve Bul il adını kayıtlı ses dosyasından çalar', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.__played = [];
+    HTMLMediaElement.prototype.play = function play() { window.__played.push(this.src); return Promise.resolve(); };
+  });
+  await page.goto('/#oyunlar');
+  await page.locator('[data-mode="listen"]').click();
+  await page.locator('#start-game-button').click();
+  const targetName = await page.locator('#spoken-city strong').textContent();
+  const targetPlate = await page.evaluate(async (name) => {
+    const geo = await fetch('assets/turkiye_iller.geojson').then((response) => response.json());
+    return Number(geo.features.find((feature) => feature.properties.il_adi === name).properties.plaka);
+  }, targetName);
+  await expect.poll(() => page.evaluate(() => window.__played.at(-1))).toContain(`assets/sesler/${String(targetPlate).padStart(2, '0')}.mp3`);
+  const audio = await page.request.get(`/assets/sesler/${String(targetPlate).padStart(2, '0')}.mp3`);
+  expect(audio.ok()).toBeTruthy();
+});
+
+test('ses dosyası yüklenemezse en kaliteli Türkçe cihaz sesine döner', async ({ page }) => {
+  await page.route('**/assets/sesler/*.mp3', (route) => route.abort());
   await page.addInitScript(() => {
     window.__spoken = [];
     const voices = [

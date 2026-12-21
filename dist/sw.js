@@ -1,9 +1,9 @@
-const CACHE_NAME = 'turkiye-harita-oyunu-v15';
+const CACHE_NAME = 'turkiye-harita-oyunu-v16';
 const CORE_ASSETS = [
   './',
   './index.html',
-  './styles.css?v=15',
-  './app.js?v=15',
+  './styles.css?v=16',
+  './app.js?v=16',
   './manifest.webmanifest',
   './assets/app-icon-192.png',
   './assets/app-icon-512.png',
@@ -11,7 +11,8 @@ const CORE_ASSETS = [
   './assets/ataturk-portre.webp',
   './assets/kapak-turkiye-kure.webp',
   './assets/kapak-turkiye-kure-mobil.webp',
-  './assets/turkiye_iller.geojson'
+  './assets/turkiye_iller.geojson',
+  ...Array.from({ length: 81 }, (_, index) => `./assets/sesler/${String(index + 1).padStart(2, '0')}.mp3`)
 ];
 
 self.addEventListener('install', (event) => {
