@@ -1,9 +1,9 @@
-const CACHE_NAME = 'turkiye-harita-oyunu-v18';
+const CACHE_NAME = 'turkiye-harita-oyunu-v19';
 const CORE_ASSETS = [
   './',
   './index.html',
-  './styles.css?v=18',
-  './app.js?v=18',
+  './styles.css?v=19',
+  './app.js?v=19',
   './manifest.webmanifest',
   './assets/app-icon-192.png',
   './assets/app-icon-512.png',
