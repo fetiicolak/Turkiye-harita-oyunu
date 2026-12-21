@@ -30,6 +30,7 @@ Bu dosya, geliştirme sırasında alınan önemli teknik ve ürün kararlarını
 - Dinle & Bul, cihazdaki Türkçe sesler arasından en kaliteli olanı (Natural/Neural/Online, Google, Yelda vb.) otomatik seçer; uygun ses yoksa tarayıcının varsayılan Türkçe sesi kullanılır.
 - Süre kapalıyken kaydedilen sonuçlarda süre saklanmaz (`seconds: null`) ve bu kayıtlar en iyi süre hesabına girmez.
 - `#oyun` adresi oyun seçilmeden açılırsa (yenileme, doğrudan bağlantı, geri/ileri) oyun seçimi ekranına yönlendirilir.
+- Süre durdurulduğunda harita, plaka tahtası, cevap alanı ve ses düğmesi kilitlenir; böylece süre dururken cevap verilemez. Süre oyun sırasında bir kez kapatılırsa yeniden açılsa bile o oyunun süresi rekor sayılmaz (`seconds: null`).
 - Sosyal önizleme görseli (`linkedin-preview.png`) çevrimdışı önbelleğe alınmaz; oyun için gerekli değildir.
 - `npm run check` yalnızca yayın için gereken dosyaları zorunlu tutar; README/LinkedIn vitrin dosyaları eksikse uyarı verir, yayını durdurmaz.
 - CI testleri pull request'lerde de çalışır; GitHub Pages yayını yalnızca `main`'e push'ta ve testler geçince yapılır. CI, yalnızca vitrin videosu için gereken `ffmpeg-static` indirmesini `--ignore-scripts` ile atlar.

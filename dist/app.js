@@ -16,7 +16,8 @@ const state = {
   selectedPlate: 1,
   gameStarted: false,
   partialFinish: false,
-  finished: false
+  finished: false,
+  timerWasDisabled: false
 };
 
 const screens = [...document.querySelectorAll('.screen')];
@@ -170,6 +171,19 @@ function syncTimerControls() {
   timerPauseButton.disabled = !state.timerEnabled || !state.gameStarted;
   timerDisableButton.textContent = state.timerEnabled ? 'Kapat' : 'Aç';
   timerDisableButton.setAttribute('aria-label', state.timerEnabled ? 'Süreyi kapat' : 'Süreyi aç');
+}
+
+function interactionsLocked() {
+  return !state.mode || !state.gameStarted || state.finished || state.timerPaused;
+}
+
+function syncPauseLock() {
+  const paused = state.gameStarted && !state.finished && state.timerPaused;
+  document.querySelector('#map-shell').classList.toggle('is-paused', paused);
+  plateBoard.classList.toggle('is-paused', paused);
+  if (!state.gameStarted || state.finished) return;
+  if (paused) controls.setAttribute('inert', '');
+  else controls.removeAttribute('inert');
 }
 
 function setFeedback(message, type = '') {
@@ -365,7 +379,7 @@ function updateProgress() {
 }
 
 function handleProvinceClick(province) {
-  if (!state.mode || !state.gameStarted || state.finished) return;
+  if (interactionsLocked()) return;
   startTimer();
   if (state.mode === 'locate') {
     if (state.completed.has(province.plate)) return setFeedback(`${province.name} zaten doğru bilindi. Başka bir il seç.`, 'success');
@@ -405,6 +419,7 @@ function setupLocate() {
   controls.innerHTML = `<div id="selected-chip" class="selected-chip">Seçilen bölge: <strong>Henüz yok</strong></div>${inputTemplate('ŞEHRİN ADI')}`;
   document.querySelector('#answer-form').addEventListener('submit', (event) => {
     event.preventDefault();
+    if (interactionsLocked()) return;
     startTimer();
     const input = document.querySelector('#answer-input');
     if (!state.selected) return setFeedback('Önce haritadan bir il seçmelisin.', 'error');
@@ -427,6 +442,7 @@ function setupFill() {
   controls.innerHTML = inputTemplate('ŞEHİR GİRİNİZ', 'Ekle');
   document.querySelector('#answer-form').addEventListener('submit', (event) => {
     event.preventDefault();
+    if (interactionsLocked()) return;
     startTimer();
     const input = document.querySelector('#answer-input');
     const province = state.provinces.find((p) => provinceMatches(p, input.value));
@@ -496,7 +512,7 @@ function nextSpokenProvince() {
   if (!state.current) return;
   state.wrongCount = 0;
   document.querySelector('#spoken-city').innerHTML = `Sıradaki şehir <strong>${state.current.name}</strong>`;
-  speakCurrent();
+  if (!state.timerPaused) speakCurrent();
 }
 
 function setupListen() {
@@ -509,7 +525,7 @@ function buildPlateBoard() {
   plateBoard.innerHTML = Array.from({ length: 81 }, (_, index) => `<button class="plate-button" data-plate-button="${index + 1}">${String(index + 1).padStart(2, '0')}</button>`).join('');
   plateBoard.addEventListener('click', (event) => {
     const button = event.target.closest('[data-plate-button]');
-    if (!button || state.mode !== 'plate' || !state.gameStarted) return;
+    if (!button || state.mode !== 'plate' || interactionsLocked()) return;
     state.selectedPlate = Number(button.dataset.plateButton);
     plateBoard.querySelectorAll('.active').forEach((el) => el.classList.remove('active'));
     button.classList.add('active');
@@ -524,6 +540,7 @@ function setupPlate() {
   plateBoard.querySelector('[data-plate-button="1"]').classList.add('active');
   document.querySelector('#answer-form').addEventListener('submit', (event) => {
     event.preventDefault();
+    if (interactionsLocked()) return;
     startTimer();
     const input = document.querySelector('#answer-input');
     const province = state.provinces.find((p) => p.plate === state.selectedPlate);
@@ -550,7 +567,7 @@ function setupPlate() {
 
 function resetGame(mode = state.mode) {
   stopTimer();
-  Object.assign(state, { mode, startedAt: null, elapsed: 0, timerId: null, timerEnabled: true, timerPaused: false, completed: new Set(), selected: null, current: null, wrongCount: 0, order: [], selectedPlate: 1, gameStarted: false, partialFinish: false, finished: false });
+  Object.assign(state, { mode, startedAt: null, elapsed: 0, timerId: null, timerEnabled: true, timerPaused: false, completed: new Set(), selected: null, current: null, wrongCount: 0, order: [], selectedPlate: 1, gameStarted: false, partialFinish: false, finished: false, timerWasDisabled: false });
   window.speechSynthesis?.cancel?.();
   clearMap();
   plateBoard.classList.add('is-hidden');
@@ -575,6 +592,7 @@ function resetGame(mode = state.mode) {
   if (mode === 'fill') setupFill();
   if (mode === 'listen') setupListen();
   if (mode === 'plate') setupPlate();
+  syncPauseLock();
   controls.setAttribute('inert', '');
   startGameButton.hidden = false;
   startGameButton.focus();
@@ -616,8 +634,10 @@ function finishGame({ partial = false } = {}) {
   const missing = state.provinces.filter((province) => !state.completed.has(province.plate));
   document.querySelector('#finish-kicker').textContent = partial ? 'OYUN TAMAMLANDI' : 'TÜRKİYE TAMAM!';
   document.querySelector('#finish-title').textContent = partial ? `${state.completed.size} il tamamlandı.` : '81 ilin hepsi sende.';
-  document.querySelector('#finish-summary').textContent = state.timerEnabled
+  document.querySelector('#finish-summary').textContent = state.timerEnabled && !state.timerWasDisabled
     ? `${formatTime(state.elapsed)} sürede ${state.completed.size} / 81 il tamamladın.`
+    : state.timerEnabled
+    ? `${state.completed.size} / 81 il tamamladın. Süre oyun sırasında kapatıldığı için rekor süresi sayılmaz.`
     : `${state.completed.size} / 81 il tamamladın.`;
   const missingDetails = document.querySelector('#finish-missing');
   missingDetails.hidden = missing.length === 0;
@@ -650,7 +670,7 @@ function answerSaveTime(shouldSave) {
     try {
       const records = loadRecords();
       const missing = state.provinces.filter((province) => !state.completed.has(province.plate)).map((province) => province.name);
-      records.push({ mode: state.mode, seconds: state.timerEnabled ? state.elapsed : null, completed: state.completed.size, missing, partial: state.partialFinish, savedAt: new Date().toISOString() });
+      records.push({ mode: state.mode, seconds: state.timerEnabled && !state.timerWasDisabled ? state.elapsed : null, completed: state.completed.size, missing, partial: state.partialFinish, savedAt: new Date().toISOString() });
       saveRecords(records);
       status.textContent = state.partialFinish ? 'İlerlemeniz ve süreniz bu cihazda kaydedildi.' : 'Süreniz bu cihazda kaydedildi.';
     } catch {
@@ -662,7 +682,7 @@ function answerSaveTime(shouldSave) {
 
 function resultShareText() {
   const modeName = modeMeta[state.mode]?.title || 'Türkiye Harita Oyunu';
-  const timeText = state.timerEnabled ? ` ${formatTime(state.elapsed)} sürede` : '';
+  const timeText = state.timerEnabled && !state.timerWasDisabled ? ` ${formatTime(state.elapsed)} sürede` : '';
   return `Türkiye Harita Oyunu · ${modeName} modunda${timeText} ${state.completed.size} / 81 ili tamamladım. Sen de kendini test et!`;
 }
 
@@ -735,17 +755,21 @@ document.querySelector('#records-clear').addEventListener('click', () => {
   localStorage.removeItem('turkiye-harita-sureleri');
   renderRecords();
 });
-soundButton.addEventListener('click', speakCurrent);
+soundButton.addEventListener('click', () => { if (!interactionsLocked()) speakCurrent(); });
 timerPauseButton.addEventListener('click', () => {
   if (!state.timerEnabled || state.finished) return;
   if (state.timerPaused) {
     state.timerPaused = false;
     startTimer();
+    if (state.gameStarted) setFeedback('Süre devam ediyor.');
   } else {
     stopTimer();
     state.timerPaused = true;
+    window.speechSynthesis?.cancel?.();
+    if (state.gameStarted) setFeedback('Süre durduruldu. Devam etmek için Devam et düğmesine bas.');
   }
   syncTimerControls();
+  syncPauseLock();
 });
 timerDisableButton.addEventListener('click', () => {
   if (state.finished) return;
@@ -753,6 +777,10 @@ timerDisableButton.addEventListener('click', () => {
     stopTimer();
     state.timerEnabled = false;
     state.timerPaused = false;
+    if (state.gameStarted) {
+      state.timerWasDisabled = true;
+      setFeedback('Süre kapatıldı. Bu oyunun süresi rekor olarak kaydedilmez.');
+    }
   } else {
     state.timerEnabled = true;
     state.timerPaused = false;
@@ -760,6 +788,7 @@ timerDisableButton.addEventListener('click', () => {
   }
   renderTimer();
   syncTimerControls();
+  syncPauseLock();
 });
 
 function isStandalone() {

@@ -214,3 +214,36 @@ test('Dinle ve Bul en kaliteli Türkçe sesi seçer', async ({ page }) => {
   await page.locator('#start-game-button').click();
   await expect.poll(() => page.evaluate(() => window.__spoken.at(-1)?.voice?.name)).toBe('Microsoft Emel Online (Natural) - Turkish');
 });
+
+test('süre durdurulunca cevap verilemez, devam edince oyun sürer', async ({ page }) => {
+  await page.goto('/#oyunlar');
+  await page.locator('[data-mode="fill"]').click();
+  await page.locator('#start-game-button').click();
+  await page.locator('#timer-pause').click();
+  await expect(page.locator('#map-shell')).toHaveClass(/is-paused/);
+  await expect(page.locator('#dynamic-controls')).toHaveAttribute('inert', '');
+  await page.locator('#answer-form').evaluate((form) => form.requestSubmit());
+  await page.locator('#answer-input').evaluate((input) => { input.value = 'Burdur'; input.form.requestSubmit(); });
+  await expect(page.locator('#progress')).toHaveText('0 / 81');
+  await page.locator('#timer-pause').click();
+  await expect(page.locator('#map-shell')).not.toHaveClass(/is-paused/);
+  await page.locator('#answer-input').fill('Burdur');
+  await page.locator('#answer-form').press('Enter');
+  await expect(page.locator('#progress')).toHaveText('1 / 81');
+});
+
+test('süre bir kez kapatılan oyunun süresi rekor olarak kaydedilmez', async ({ page }) => {
+  await page.goto('/#oyunlar');
+  await page.locator('[data-mode="fill"]').click();
+  await page.locator('#start-game-button').click();
+  await page.locator('#timer-disable').click();
+  await page.locator('#timer-disable').click();
+  await page.locator('#answer-input').fill('Burdur');
+  await page.locator('#answer-form').press('Enter');
+  await page.locator('#exit-button').click();
+  await page.locator('#exit-finish').click();
+  await page.locator('#save-time-yes').click();
+  const records = await page.evaluate(() => JSON.parse(localStorage.getItem('turkiye-harita-sureleri')));
+  expect(records.at(-1).seconds).toBeNull();
+  expect(records.at(-1).completed).toBe(1);
+});
