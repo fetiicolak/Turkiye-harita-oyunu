@@ -28,6 +28,7 @@ Bu dosya, geliştirme sırasında alınan önemli teknik ve ürün kararlarını
 - Ana sayfa ve Atatürk arka planları WebP olarak önceden yüklenir; PNG dosyaları uyumluluk yedeğidir. Atatürk ekranı portre çözülüp harita çizilmeden gösterilmez.
 - Oyun seçme ekranındaki `Örnek Harita`, oyun akışından bağımsız bir başvuru görünümüdür; 81 ilin adı ve plaka kodu aynı haritada gösterilir, süre ve skor başlatılmaz.
 - Dinle & Bul'da il adları `dist/assets/sesler/01.mp3` … `81.mp3` dosyalarından çalınır. Dosyalar ElevenLabs Voice Design ile oluşturulan "Türk Spiker" sesiyle (`eleven_multilingual_v2`, stability 0.6, similarity 0.85, 64 kbps MP3) bir kez üretilmiştir; ücretsiz plan gereği README'de ElevenLabs kaynak olarak belirtilir. Ses dosyaları çevrimdışı önbelleğe alınır.
+- Iğdır (`76.mp3`) doğru yazımla "İğdır" diye okunduğu için küçük harfle `ığdır.` metni ve `eleven_flash_v2_5` modeliyle yeniden üretilmiştir. Yeniden seslendirmede bu istisna korunmalıdır.
 - Ses dosyası çalınamazsa yedek olarak cihazın Türkçe sesi kullanılır: Dinle & Bul, cihazdaki Türkçe sesler arasından en kaliteli olanı (Natural/Neural/Online, Google, Yelda vb.) otomatik seçer; uygun ses yoksa tarayıcının varsayılan Türkçe sesi kullanılır.
 - Süre kapalıyken kaydedilen sonuçlarda süre saklanmaz (`seconds: null`) ve bu kayıtlar en iyi süre hesabına girmez.
 - `#oyun` adresi oyun seçilmeden açılırsa (yenileme, doğrudan bağlantı, geri/ileri) oyun seçimi ekranına yönlendirilir.
