@@ -3,7 +3,12 @@ import { readFile, stat } from 'node:fs/promises';
 const required = [
   'dist/index.html',
   'dist/styles.css',
+  'dist/gizlilik.html',
   'dist/app.js',
+  'dist/account.js',
+  'dist/config.js',
+  'dist/vendor/supabase.js',
+  'dist/vendor/supabase.LICENSE.txt',
   'dist/manifest.webmanifest',
   'dist/sw.js',
   'dist/assets/app-icon-192.png',
@@ -16,7 +21,8 @@ const required = [
   'dist/assets/linkedin-preview.png',
   'LICENSE',
   'playwright.config.mjs',
-  'tests/app.spec.mjs'
+  'tests/app.spec.mjs',
+  'tests/account.spec.mjs'
 ];
 
 const showcase = [
@@ -70,6 +76,7 @@ const html = await readFile('dist/index.html', 'utf8');
 for (const id of ['welcome-screen', 'tribute-screen', 'mode-screen', 'game-screen']) {
   if (!html.includes(`id="${id}"`)) throw new Error(`Ekran bulunamadı: ${id}`);
 }
+if (!html.includes('href="gizlilik.html"')) throw new Error('Gizlilik sayfası bağlantısı eksik.');
 if (!html.includes('rel="manifest"') || !html.includes('id="install-app"')) {
   throw new Error('PWA manifest bağlantısı veya yükleme düğmesi eksik.');
 }
@@ -78,7 +85,7 @@ if ((html.match(/data-mode=/g) ?? []).length !== 4) throw new Error('Dört oyun 
 for (const id of ['timer-pause', 'timer-disable', 'tribute-map', 'start-game-button', 'save-time-prompt', 'exit-button', 'exit-dialog', 'finish-missing', 'records-button', 'records-dialog', 'reference-map-button', 'reference-map-dialog', 'reference-map', 'share-result']) {
   if (!html.includes(`id="${id}"`)) throw new Error(`Yeni arayüz denetimi eksik: ${id}`);
 }
-if (!html.includes('styles.css?v=19') || !html.includes('app.js?v=19')) {
+if (!html.includes('styles.css?v=20') || !html.includes('app.js?v=20')) {
   throw new Error('Güncel önbellek sürümü HTML bağlantılarına eklenmemiş.');
 }
 for (const meta of ['og:title', 'og:description', 'og:image', 'og:url', 'twitter:card']) {
@@ -97,7 +104,8 @@ for (const removedText of ['Her mod 81 ilin tamamıyla oynanır', 'İpucu: Türk
   if (html.includes(removedText)) throw new Error(`Kaldırılması istenen metin hâlâ sayfada: ${removedText}`);
 }
 
-const app = await readFile('dist/app.js', 'utf8');
+// Windows'ta dosyalar CRLF satır sonuyla çekilebilir.
+const app = (await readFile('dist/app.js', 'utf8')).replace(/\r\n/g, '\n');
 for (const behavior of ["querySelectorAll('[data-mode]')", 'mapReadyPromise', "addEventListener('touchend'", 'navigator.maxTouchPoints', 'timerPauseButton.addEventListener']) {
   if (!app.includes(behavior)) throw new Error(`Etkileşim davranışı eksik: ${behavior}`);
 }
@@ -109,6 +117,12 @@ for (const behavior of ['function beginGame()', 'provinceAliases', 'p.plate > pr
 }
 if (!app.includes("if (!state.gameStarted) {\n    navigateBack('mode-screen')")) {
   throw new Error('Başlamamış oyundan doğrudan çıkış davranışı eksik.');
+}
+
+const config = await readFile('dist/config.js', 'utf8');
+const key = config.match(/supabaseKey: '([^']*)'/)?.[1] ?? '';
+if (key && !key.startsWith('sb_publishable_')) {
+  throw new Error('config.js yalnızca publishable anahtar (sb_publishable_…) içerebilir.');
 }
 
 const styles = await readFile('dist/styles.css', 'utf8');
@@ -132,7 +146,7 @@ if (manifest.display !== 'standalone' || !manifest.start_url || manifest.icons?.
 }
 
 const serviceWorker = await readFile('dist/sw.js', 'utf8');
-for (const asset of ['index.html', 'app.js', 'turkiye_iller.geojson']) {
+for (const asset of ['index.html', 'gizlilik.html', 'app.js', 'account.js', 'config.js', 'vendor/supabase.js', 'turkiye_iller.geojson']) {
   if (!serviceWorker.includes(asset)) throw new Error(`Çevrimdışı önbellekte eksik varlık: ${asset}`);
 }
 if (serviceWorker.includes('linkedin-preview.png')) throw new Error('Sosyal önizleme görseli çevrimdışı önbelleğe alınmamalı.');

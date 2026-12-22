@@ -30,7 +30,7 @@
   <link rel="preload" as="image" href="assets/kapak-turkiye-kure-mobil.webp" type="image/webp" media="(max-width: 640px), (max-width: 1180px) and (orientation: portrait)" fetchpriority="high">
   <link rel="preload" as="image" href="assets/ataturk-portre.webp" type="image/webp" fetchpriority="low">
   <link rel="preload" as="fetch" href="assets/turkiye_iller.geojson" crossorigin fetchpriority="low">
-  <link rel="stylesheet" href="styles.css?v=19">
+  <link rel="stylesheet" href="styles.css?v=20">
 </head>
 <body>
   <main id="app">
@@ -47,6 +47,7 @@
           <span class="desktop-copy">Başlamak için herhangi bir tuşa bas</span>
           <span class="mobile-copy">Başlamak için kaydır</span>
         </button>
+        <p class="privacy-link"><a href="gizlilik.html">Gizlilik ve KVKK</a></p>
       </div>
       <div class="turkey-word" aria-hidden="true">TÜRKİYE</div>
     </section>
@@ -116,6 +117,14 @@
           <span class="mode-action-mark" aria-hidden="true">★</span>
           <span><strong>Kişisel Rekorlarım</strong><small>Kayıtlı sürelerini gör</small></span>
         </button>
+        <button id="account-button" class="mode-action-button account-button" type="button" hidden>
+          <span class="mode-action-mark" aria-hidden="true">G</span>
+          <span><strong id="account-title">Google ile giriş</strong><small id="account-subtitle">Sıralamaya gir</small></span>
+        </button>
+        <button id="leaderboard-button" class="mode-action-button leaderboard-button" type="button" hidden>
+          <span class="mode-action-mark" aria-hidden="true">10</span>
+          <span><strong>Sıralama</strong><small>Her oyunun ilk 10'u</small></span>
+        </button>
       </div>
     </section>
 
@@ -181,6 +190,10 @@
             </div>
             <small id="save-time-status" role="status" aria-live="polite"></small>
           </div>
+          <div id="online-score" class="online-score" hidden>
+            <p id="online-score-text" role="status" aria-live="polite"></p>
+            <button id="online-score-action" class="secondary-button" type="button" hidden></button>
+          </div>
           <div class="finish-actions">
             <button id="finish-restart" class="primary-button">Tekrar oyna</button>
             <button id="share-result" class="secondary-button" type="button">Sonucu paylaş</button>
@@ -223,6 +236,57 @@
       </div>
     </div>
 
+    <div id="leaderboard-dialog" class="finish-dialog" role="dialog" aria-modal="true" aria-labelledby="leaderboard-title" hidden>
+      <div class="finish-card records-card">
+        <p class="eyebrow">EN HIZLI 10 OYUNCU</p>
+        <h2 id="leaderboard-title">Sıralama</h2>
+        <p id="leaderboard-notice" class="board-notice" role="status" hidden></p>
+        <div class="board-tabs" role="group" aria-label="Oyun seçimi">
+          <button type="button" data-board="locate" aria-pressed="true">Seç &amp; Bil</button>
+          <button type="button" data-board="fill" aria-pressed="false">81'i Doldur</button>
+          <button type="button" data-board="listen" aria-pressed="false">Dinle &amp; Bul</button>
+          <button type="button" data-board="plate" aria-pressed="false">Plaka Ustası</button>
+        </div>
+        <p id="leaderboard-status" role="status" aria-live="polite"></p>
+        <ol id="leaderboard-list" class="board-list"></ol>
+        <div class="records-actions">
+          <button id="leaderboard-close" class="primary-button" type="button">Kapat</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="account-dialog" class="finish-dialog" role="dialog" aria-modal="true" aria-labelledby="account-dialog-title" hidden>
+      <div class="finish-card">
+        <p class="eyebrow">HESAP</p>
+        <h2 id="account-dialog-title">Sıralamaya gir</h2>
+        <p id="account-dialog-text"></p>
+        <div class="exit-actions">
+          <button id="account-login" class="primary-button" type="button">Google ile giriş yap</button>
+          <button id="account-rename" class="primary-button" type="button" hidden>Takma adı değiştir</button>
+          <button id="account-logout" class="secondary-button" type="button" hidden>Çıkış yap</button>
+          <button id="account-close" class="secondary-button" type="button">Kapat</button>
+        </div>
+        <p class="privacy-link"><a href="gizlilik.html">Gizlilik ve KVKK</a></p>
+        <small id="account-status" class="share-status" role="status" aria-live="polite"></small>
+      </div>
+    </div>
+
+    <div id="nickname-dialog" class="finish-dialog nickname-dialog" role="dialog" aria-modal="true" aria-labelledby="nickname-title" hidden>
+      <form id="nickname-form" class="finish-card" novalidate>
+        <p class="eyebrow">SIRALAMADA GÖRÜNECEK AD</p>
+        <h2 id="nickname-title">Takma adını seç</h2>
+        <p>Bu ad herkese açık görünür. Gerçek adını kullanmak zorunda değilsin.</p>
+        <label class="field-label" for="nickname-input">TAKMA AD</label>
+        <input id="nickname-input" class="answer-input" maxlength="20" autocomplete="off" spellcheck="false">
+        <p class="privacy-link"><a href="gizlilik.html">Gizlilik ve KVKK</a></p>
+        <small id="nickname-status" class="nickname-status" role="status" aria-live="polite"></small>
+        <div class="finish-actions">
+          <button id="nickname-save" class="primary-button" type="submit">Kaydet</button>
+          <button id="nickname-later" class="secondary-button" type="button">Sonra</button>
+        </div>
+      </form>
+    </div>
+
     <div id="records-dialog" class="finish-dialog" role="dialog" aria-modal="true" aria-labelledby="records-title" hidden>
       <div class="finish-card records-card">
         <p class="eyebrow">BU CİHAZDAKİ KAYITLAR</p>
@@ -244,6 +308,9 @@
     <strong>Ana ekrana ekle</strong>
     <p id="install-guide-text">Tarayıcı menüsünü açıp “Uygulamayı yükle” seçeneğini kullan.</p>
   </div>
-  <script src="app.js?v=19" defer></script>
+  <script src="config.js?v=20" defer></script>
+  <script src="vendor/supabase.js?v=20" defer></script>
+  <script src="app.js?v=20" defer></script>
+  <script src="account.js?v=20" defer></script>
 </body>
 </html>

@@ -13,7 +13,7 @@ Bu dosya, geliştirme sırasında alınan önemli teknik ve ürün kararlarını
 - Ana sayfa, Atatürk sayfası, oyun seçimi ve oyun ekranı tarayıcı geçmişine yazılır. Böylece görünür geri düğmeleriyle birlikte tarayıcının geri/ileri düğmeleri de çalışır.
 - Tanıtım ekranlarının gezinme düğmeleri sağ üstte `Önceki sayfa` ve `Sonraki sayfa` adlarıyla gösterilir. İlk ve son tanıtım ekranındaki geçersiz yön devre dışı bırakılır.
 - Şehir cevaplarında açılır öneri listesi kullanılmaz. Yaygın kısa/eski adlar (`Afyon`, `Urfa`, `Antep`, `Maraş`, `İçel`, `İzmit`, `Adapazarı`) doğru il ile eşleştirilir.
-- Tamamlanan süreler yalnızca kullanıcı onayıyla ve en fazla son 50 kayıt olacak şekilde cihazın yerel tarayıcı depolamasına kaydedilir; sunucuya gönderilmez.
+- Tamamlanan süreler yalnızca kullanıcı onayıyla ve en fazla son 50 kayıt olacak şekilde cihazın yerel tarayıcı depolamasına kaydedilir. Sıralama gönderimi bundan ayrıdır.
 - Oyun ekranındaki `Çıkış` düğmesi üç yol sunar: mevcut oyuna devam etme, kaydetmeden oyun seçimine dönme veya mevcut ilerlemeyi erken sonuçlandırma. Erken sonuçta eksik iller açıklanır ve kayıt onayı verilirse süreyle birlikte tamamlanan/eksik il bilgileri de cihazda saklanır.
 - Oyun henüz `Başla` düğmesiyle başlatılmadıysa `Çıkış` doğrudan oyun seçimine döner; kaydedilecek ilerleme olmadığı için çıkış seçenekleri gösterilmez.
 - İl adları tüm oyun modlarında SVG erişilebilir başlıklarıyla imleç üzerine gelindiğinde gösterilir.
@@ -32,6 +32,13 @@ Bu dosya, geliştirme sırasında alınan önemli teknik ve ürün kararlarını
 - Kullanıcı dinlemesinde telaffuzu hatalı bulunan 36 il (Adana, Bitlis, Giresun, Bayburt, Erzincan, Kocaeli, Karaman, Afyonkarahisar, Kilis, Isparta, Amasya, Aksaray, Tunceli, Bolu, Kastamonu, Rize, Ardahan, Hatay, Gaziantep, Artvin, Batman, Manisa, Karabük, Yozgat, Mardin, Sakarya, Hakkâri, Kars, Mersin, Samsun, Erzurum, Malatya, Tokat, Siirt, Sivas, Van) küçük harfli metin ve `eleven_v3` modeliyle yeniden üretildi; baştaki ve sondaki sessizlik ffmpeg `silenceremove` ile kırpıldı. Artvin, ses bozukluğu nedeniyle birkaç denemeden seçildi. Yeniden seslendirmede önce bu yöntem kullanılmalı ve sonuç kulakla kontrol edilmelidir.
 - İkinci dinlemede Yalova, Tokat, Mardin, Aydın ve Bilecik de `eleven_v3` ile 3'er deneme üretilerek kulakla seçildi.
 - Ses dosyası çalınamazsa yedek olarak cihazın Türkçe sesi kullanılır: Dinle & Bul, cihazdaki Türkçe sesler arasından en kaliteli olanı (Natural/Neural/Online, Google, Yelda vb.) otomatik seçer; uygun ses yoksa tarayıcının varsayılan Türkçe sesi kullanılır.
+- Hesap isteğe bağlıdır: misafirler hesapsız oynar ve rekorları cihazda kalır. Giriş yalnızca Google iledir; sıralamada e-posta değil, oyuncunun seçtiği takma ad görünür.
+- Hesap ve sıralama kodu `dist/account.js` içindedir ve oyunla yalnızca `oyun-bitti` olayı üzerinden konuşur. `dist/config.js` boşsa arayüz gizli kalır ve oyun aynen çalışır. Bu dosyaya yalnızca publishable anahtar yazılır; `npm run check` diğer anahtarları reddeder.
+- Girişli oyuncunun yalnızca 81/81 tamamlanan ve süresi hiç kapatılmamış oyunları sunucuya otomatik gönderilir. Girişsiz oyuncunun süresi, giriş sırasında en fazla 30 dakika `sessionStorage` içinde bekletilir.
+- Google girişi PKCE akışını kullanır; örtük akış, ekran geçmişinin kullandığı `#` adresleriyle çakışır.
+- Gizlilik politikası ve KVKK metni `dist/gizlilik.html` sayfasındadır; ana sayfadan ve hesap pencerelerinden bağlanır. Toplanan veri veya kullanılan hizmet değişirse metin ve tarihi güncellenmelidir. Hesap silme talepleri e-postayla alınır.
+- Oyun süresi milisaniye olarak biriktirilir. Saniyeye yuvarlayarak biriktirmek, sık durdurup devam ederek süreyi kısaltmaya izin veriyordu.
+- Supabase istemcisi (2.121.0) çevrimdışı PWA için CDN yerine `dist/vendor/` altında tutulur.
 - Süre kapalıyken kaydedilen sonuçlarda süre saklanmaz (`seconds: null`) ve bu kayıtlar en iyi süre hesabına girmez.
 - `#oyun` adresi oyun seçilmeden açılırsa (yenileme, doğrudan bağlantı, geri/ileri) oyun seçimi ekranına yönlendirilir.
 - Süre durdurulduğunda harita, plaka tahtası, cevap alanı ve ses düğmesi kilitlenir; böylece süre dururken cevap verilemez. Süre oyun sırasında bir kez kapatılırsa yeniden açılsa bile o oyunun süresi rekor sayılmaz (`seconds: null`).

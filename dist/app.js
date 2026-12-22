@@ -5,6 +5,7 @@ const state = {
   mode: null,
   startedAt: null,
   elapsed: 0,
+  elapsedMs: 0,
   timerId: null,
   timerEnabled: true,
   timerPaused: false,
@@ -142,8 +143,8 @@ function renderRecords() {
 }
 
 function currentElapsed() {
-  const runningSeconds = state.startedAt ? Math.floor((Date.now() - state.startedAt) / 1000) : 0;
-  return state.elapsed + runningSeconds;
+  const runningMs = state.startedAt ? Date.now() - state.startedAt : 0;
+  return Math.floor((state.elapsedMs + runningMs) / 1000);
 }
 
 function renderTimer() {
@@ -158,7 +159,9 @@ function startTimer() {
 }
 
 function stopTimer() {
-  if (state.startedAt) state.elapsed += Math.floor((Date.now() - state.startedAt) / 1000);
+  // Milisaniye biriktirilir; yoksa her durdurmada saniyenin kesri silinir ve süre kısalır.
+  if (state.startedAt) state.elapsedMs += Date.now() - state.startedAt;
+  state.elapsed = Math.floor(state.elapsedMs / 1000);
   window.clearInterval(state.timerId);
   state.timerId = null;
   state.startedAt = null;
@@ -594,7 +597,7 @@ function setupPlate() {
 
 function resetGame(mode = state.mode) {
   stopTimer();
-  Object.assign(state, { mode, startedAt: null, elapsed: 0, timerId: null, timerEnabled: true, timerPaused: false, completed: new Set(), selected: null, current: null, wrongCount: 0, order: [], selectedPlate: 1, gameStarted: false, partialFinish: false, finished: false, timerWasDisabled: false });
+  Object.assign(state, { mode, startedAt: null, elapsed: 0, elapsedMs: 0, timerId: null, timerEnabled: true, timerPaused: false, completed: new Set(), selected: null, current: null, wrongCount: 0, order: [], selectedPlate: 1, gameStarted: false, partialFinish: false, finished: false, timerWasDisabled: false });
   stopSpeech();
   clearMap();
   plateBoard.classList.add('is-hidden');
@@ -673,6 +676,13 @@ function finishGame({ partial = false } = {}) {
   document.querySelector('#save-time-question').textContent = partial ? 'İlerlemenizi ve sürenizi kaydetmek ister misiniz?' : 'Sürenizi kaydetmek ister misiniz?';
   document.querySelector('#save-time-prompt').hidden = !state.timerEnabled && !partial;
   dialog.hidden = false;
+  document.dispatchEvent(new CustomEvent('oyun-bitti', {
+    detail: {
+      mode: state.mode,
+      seconds: state.elapsed,
+      ranked: !partial && state.completed.size === 81 && state.timerEnabled && !state.timerWasDisabled
+    }
+  }));
 }
 
 function openExitDialog() {

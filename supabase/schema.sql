@@ -24,6 +24,11 @@ drop policy if exists "Oyuncu kendi takma adını değiştirir" on public.profil
 create policy "Oyuncu kendi takma adını değiştirir" on public.profiles
   for update to authenticated using ((select auth.uid()) = id) with check ((select auth.uid()) = id);
 
+-- İzinler projenin varsayılan ayarlarına bırakılmaz, açıkça verilir.
+revoke all on public.profiles from anon, authenticated;
+grant select on public.profiles to anon, authenticated;
+grant insert (id, nickname), update (nickname) on public.profiles to authenticated;
+
 -- 2) Rekorlar: her oyuncunun her oyundaki en iyi süresi
 create table if not exists public.scores (
   user_id uuid not null references public.profiles (id) on delete cascade,
@@ -42,7 +47,8 @@ create policy "Rekorlar herkese açık" on public.scores
   for select using (true);
 
 -- Rekorlar tabloya doğrudan yazılamaz; yalnızca submit_score fonksiyonu yazar.
-revoke insert, update, delete on public.scores from anon, authenticated;
+revoke all on public.scores from anon, authenticated;
+grant select on public.scores to anon, authenticated;
 
 -- 3) Rekor gönderme: sunucu tarafı kontroller
 create or replace function public.submit_score(p_mode text, p_seconds integer)
