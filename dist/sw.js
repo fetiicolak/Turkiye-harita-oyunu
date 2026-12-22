@@ -1,9 +1,13 @@
-const CACHE_NAME = 'turkiye-harita-oyunu-v19';
+const CACHE_NAME = 'turkiye-harita-oyunu-v20';
 const CORE_ASSETS = [
   './',
   './index.html',
-  './styles.css?v=19',
-  './app.js?v=19',
+  './gizlilik.html',
+  './styles.css?v=20',
+  './app.js?v=20',
+  './config.js?v=20',
+  './vendor/supabase.js?v=20',
+  './account.js?v=20',
   './manifest.webmanifest',
   './assets/app-icon-192.png',
   './assets/app-icon-512.png',
@@ -33,16 +37,18 @@ self.addEventListener('fetch', (event) => {
   if (requestUrl.origin !== self.location.origin) return;
 
   if (event.request.mode === 'navigate') {
+    // Yalnızca oyun sayfası index.html olarak saklanır; gizlilik sayfası onun yerine yazılmamalı.
+    const pageKey = requestUrl.pathname.endsWith('/gizlilik.html') ? './gizlilik.html' : './index.html';
     event.respondWith(
       fetch(event.request)
         .then((response) => {
           if (response.ok) {
             const copy = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', copy));
+            caches.open(CACHE_NAME).then((cache) => cache.put(pageKey, copy));
           }
           return response;
         })
-        .catch(() => caches.match('./index.html'))
+        .catch(() => caches.match(pageKey))
     );
     return;
   }

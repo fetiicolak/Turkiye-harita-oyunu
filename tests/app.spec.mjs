@@ -1,5 +1,9 @@
 import { expect, test } from '@playwright/test';
 
+// Bu testler gerçek Supabase projesine bağlanmaz; hesap testleri account.spec.mjs içindedir.
+const disableAccounts = (page) => page.route('**/config.js*', (route) => route.fulfill({ contentType: 'text/javascript', body: 'window.HARITA_CONFIG = {};' }));
+test.beforeEach(({ page }) => disableAccounts(page));
+
 test('tanıtım akışı ve başlamamış oyundan doğrudan çıkış çalışır', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('#welcome-screen')).toHaveClass(/is-active/);
@@ -129,6 +133,7 @@ test('örnek harita ve kişisel rekorlar düğmeleri oyun kartlarının altında
 test('tablet dokunma hareketiyle sayfalar arasında ilerler ve geri döner', async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 820, height: 1180 }, hasTouch: true, isMobile: true });
   const page = await context.newPage();
+  await disableAccounts(page);
   await page.goto('http://127.0.0.1:4173/');
   await expect(page.locator('#welcome-screen .screen-nav button small').last()).toBeVisible();
   await page.locator('#welcome-screen').evaluate((screen) => {
@@ -265,4 +270,33 @@ test('süre bir kez kapatılan oyunun süresi rekor olarak kaydedilmez', async (
   const records = await page.evaluate(() => JSON.parse(localStorage.getItem('turkiye-harita-sureleri')));
   expect(records.at(-1).seconds).toBeNull();
   expect(records.at(-1).completed).toBe(1);
+});
+
+test('sık durdurup devam etmek süreyi kısaltmaz', async ({ page }) => {
+  await page.clock.install();
+  await page.goto('/#oyunlar');
+  await page.locator('[data-mode="fill"]').click();
+  await page.locator('#start-game-button').click();
+  await page.clock.pauseAt(new Date(Date.now() + 60_000));
+  await page.locator('#timer-pause').click();
+  const seconds = async () => {
+    const [minute, second] = (await page.locator('#timer').textContent()).split(':').map(Number);
+    return minute * 60 + second;
+  };
+  const before = await seconds();
+  for (let round = 0; round < 10; round++) {
+    await page.locator('#timer-pause').click();
+    await page.clock.runFor(900);
+    await page.locator('#timer-pause').click();
+  }
+  expect(await seconds() - before).toBeGreaterThanOrEqual(9);
+});
+
+test('gizlilik sayfası ana sayfadan açılır ve oyuna geri döner', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#welcome-screen .privacy-link a').click();
+  await expect(page.locator('h1')).toContainText('KVKK');
+  await expect(page.locator('a[href^="mailto:"]').first()).toBeVisible();
+  await page.getByRole('link', { name: 'Oyuna dön' }).click();
+  await expect(page.locator('#welcome-screen')).toHaveClass(/is-active/);
 });
